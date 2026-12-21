@@ -14,7 +14,9 @@
   STARTSIDAN – redigeras för hand.
 
   Nytt verktyg som gäller alla kurser: kopiera en <li> under "Verktyg".
-  Ny kurs: kopiera en <li> under "Kurser" och lägg kursens filer i kurser/<kurskod>/.
+  ORDNING: det senaste överst, alltid. Ett nytt verktyg eller en ny kurs läggs FÖRST i sin lista,
+  och inom en termin står kurserna i omvänd tidsordning (pågående/senaste kursen överst).
+  Ny kurs: kopiera en <li> och lägg den först under "Kurser"; lägg kursens filer i kurser/<kurskod>/.
       Ny termin: lägg till en ny <h3>Termin</h3> + <ul class="list"> ovanför den förra.
   Kurs avslutad: flytta dess <li> in i Arkiv längst ned (ta bort kommentartecknen runt Arkiv första gången).
 
@@ -48,16 +50,16 @@
     <h2>Verktyg</h2>
     <ul class="boxes">
       <li>
-        <a class="main" href="lathund/index.html"><span class="t">Lathund</span></a>
-        <p>Snabbreferens för den fysioterapeutiska undersökningen: testkort, flödesscheman, anatomifigurer och referensdata.</p>
+        <a class="main" href="datum/index.html"><span class="t">Viktiga datum</span></a>
+        <p>Examinationer, inlämningar och obligatoriska moment framåt i alla pågående kurser.</p>
       </li>
       <li>
         <a class="main" href="journal/index.html"><span class="t">Journallexikon</span></a>
         <p>Sökbart lexikon för journalföring inom fysioterapi i slutenvård.</p>
       </li>
       <li>
-        <a class="main" href="datum/index.html"><span class="t">Viktiga datum</span></a>
-        <p>Examinationer, inlämningar och obligatoriska moment framåt i alla pågående kurser.</p>
+        <a class="main" href="lathund/index.html"><span class="t">Lathund</span></a>
+        <p>Snabbreferens för den fysioterapeutiska undersökningen: testkort, flödesscheman, anatomifigurer och referensdata.</p>
       </li>
     </ul>
   </section>
@@ -68,18 +70,18 @@
     <h3>HT26</h3>
     <ul class="list">
       <li>
-        <a class="main" href="kurser/1fy026/index.html"><span class="t">Fysioterapi 3</span><span class="meta">1FY026</span></a>
-        <p>Datum, kort med rätt/fel per modul och övningar inför examinationerna.</p>
-        <div class="sub"><a href="kurser/1fy026/datum.html">Datum</a></div>
-      </li>
-      <li>
         <a class="main" href="kurser/1fy027/index.html"><span class="t">Fysioterapi i slutenvård</span><span class="meta">1FY027</span></a>
         <p>En sida per KTC med VFU-platser, datum och kalenderfiler, plus övningar.</p>
         <div class="sub"><a href="kurser/1fy027/datum.html">Datum</a></div>
       </li>
       <li>
+        <a class="main" href="kurser/1fy026/index.html"><span class="t">Fysioterapi 3</span><span class="meta">1FY026</span></a>
+        <p>Datum, kort med rätt/fel per modul och övningar inför examinationerna.</p>
+        <div class="sub"><a href="kurser/1fy026/datum.html">Datum</a></div>
+      </li>
+      <li>
         <a class="main" href="kurser/1fy030/index.html"><span class="t">Medicinska ämnen 1</span><span class="meta">1FY030</span></a>
-        <p>Övningstenta, quiz och flashcards inför tentan, plus neurologi.</p>
+        <p>Quiz och flashcards inför tentan, plus neurologi.</p>
       </li>
     </ul>
 

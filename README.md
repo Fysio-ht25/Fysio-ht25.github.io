@@ -70,6 +70,10 @@ Får kursen en egen sida: fyll i `href` i `kurser.json`, lägg till kursen på s
 
 ## Startsidan
 
+**Det senaste överst, alltid** (användaren, 2026-12-21). Nya verktyg och kurser läggs först i sin lista;
+kurserna inom en termin står i omvänd tidsordning och nyaste terminen överst. Gäller också
+listor inne i verktygen när nya delar läggs till.
+
 `docs/index.html` redigeras för hand. Kommentaren högst upp i filen visar hur man lägger till
 ett verktyg eller en kurs och hur en avslutad kurs flyttas till Arkiv.
 
