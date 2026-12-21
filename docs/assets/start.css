@@ -1,0 +1,64 @@
+/* Startsidan. Samma redaktionella stil som Fysioterapi 3 och Med 1: KI-plommon, DM Sans,
+   struktur genom typografi och tunna linjer, raka hörn, inga skuggor. Ljust som standard. */
+@font-face{font-family:'DM Sans';src:url(fonts/dmsans.woff2) format('woff2');font-weight:100 1000;font-style:normal;font-display:swap}
+@font-face{font-family:'DM Sans';src:url(fonts/dmsans-italic.woff2) format('woff2');font-weight:100 1000;font-style:italic;font-display:swap}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{color-scheme:light;--page:#fff;--ink:#1c1c1c;--mute:#5f5f5f;--rule:#d4d4d4;--hair:#e8e8e8;
+ --strong:#4F0433;--accent:#C4452D;--hl:#FF876F;--band:#4F0433;--tag:#870052;--hover:#f6f1f4;--box:#F1F1F1;--box-hover:#E4E4E4}
+:root[data-theme="dark"]{color-scheme:dark;--page:#0c070a;--ink:#efe7eb;--mute:#b3a5ad;--rule:#4b3942;--hair:#2b2027;
+ --strong:#f1d3e3;--accent:#FF876F;--band:#870052;--tag:#d58fb5;--hover:#1a1015;--box:#2a1c25;--box-hover:#3a2632}
+html{-webkit-text-size-adjust:100%;--gut:clamp(1rem,4vw,3.5rem)}
+body{font-family:'DM Sans',Arial,sans-serif;font-size:16px;line-height:1.55;color:var(--ink);background:var(--page);
+ max-width:960px;margin:0 auto;padding:0 var(--gut) 4rem;position:relative}
+body::before{content:"";display:block;height:6px;background:var(--band);margin:0 calc(-1 * var(--gut))}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--strong)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.hero{padding:3rem 0 1.6rem;border-bottom:1px solid var(--rule)}
+.hero .tag{font-size:14px;font-weight:500;color:var(--tag);margin-bottom:.4rem}
+.hero h1{font-size:clamp(36px,5vw,56px);line-height:1.05;font-weight:800;letter-spacing:-.02em;color:var(--strong)}
+.hero .sub{font-size:18px;color:var(--mute);margin-top:.7rem;max-width:34em}
+h2{font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-.01em;color:var(--strong);margin:2.8rem 0 .6rem}
+h2::after{content:"";display:block;width:48px;height:3px;background:var(--hl);margin-top:.55rem}
+h3{font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:1.6rem 0 0}
+.list{list-style:none;border-top:1px solid var(--rule);margin-top:.6rem}
+.list li{border-bottom:1px solid var(--hair);padding:1rem .2rem 1.05rem}
+.list li:hover{background:var(--hover)}
+.list .main{display:flex;align-items:baseline;gap:.8rem;text-decoration:none;color:var(--strong)}
+.list .t{font-size:21px;font-weight:700;line-height:1.25}
+.list .main:hover .t{color:var(--accent)}
+.list .meta{font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--tag)}
+.list p{color:var(--mute);margin-top:.25rem;max-width:40em}
+.list .sub{display:flex;flex-wrap:wrap;gap:1.2rem;margin-top:.45rem;font-size:14px;font-weight:500}
+.list .sub a{text-decoration:none}
+.list .sub a::before{content:"→ "}
+/* Verktyg som gäller alla kurser: rutor */
+.boxes{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;margin-top:1.2rem}
+.boxes li{position:relative;display:flex;flex-direction:column;background:var(--box);border-top:4px solid var(--band);padding:1.2rem 1.3rem 1.3rem;min-height:11rem}
+.boxes li:hover{background:var(--box-hover)}
+.boxes .main{text-decoration:none;color:var(--strong)}
+.boxes .main::after{content:"";position:absolute;inset:0}
+.boxes .t{font-size:24px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+.boxes .main:hover .t{color:var(--accent)}
+.boxes p{color:var(--mute);margin-top:.45rem;flex:1}
+.boxes .sub{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:1.2rem;margin-top:.9rem;font-size:14px;font-weight:500}
+.boxes .sub a{text-decoration:none}
+.boxes .sub a::before{content:"→ "}
+.arkiv{margin-top:2rem}
+/* Härnäst (ur datum/datum.js) */
+.harnast{margin-top:2rem;padding:1.1rem 1.3rem 1rem;background:var(--box);border-top:4px solid var(--band)}
+.harnast h2{margin:0 0 .5rem;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.harnast h2::after{display:none}
+.harnast ol{list-style:none}
+.harnast li{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem 1rem;padding:.35rem 0;border-bottom:1px solid var(--hair)}
+.harnast li:last-child{border-bottom:0}
+.harnast .rel{flex:none;min-width:6.5rem;font-weight:700;color:var(--accent)}
+.harnast li a{color:var(--strong);font-weight:600;text-decoration:none}
+.harnast li a:hover{text-decoration:underline}
+.harnast .kurs{font-size:13px;font-weight:600;color:var(--tag)}
+.harnast-mer{margin-top:.6rem;font-size:14px;color:var(--mute)}
+.harnast-mer a{font-weight:600;text-decoration:none;margin-right:.6rem}
+.arkiv summary{cursor:pointer;font-weight:600;color:var(--mute)}
+footer{margin-top:3.5rem;padding-top:1.2rem;border-top:1px solid var(--rule);font-size:14px;color:var(--mute)}
+footer p+p{margin-top:.3rem}
+@media (max-width:560px){.list .main{flex-direction:column;gap:.1rem}.hero{padding-top:3.4rem}}

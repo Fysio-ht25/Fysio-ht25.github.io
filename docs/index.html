@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studieverktyg – Fysio HT25</title>
+<meta name="description" content="Interaktiva verktyg för undersökning, journalföring och kurserna.">
+<meta name="theme-color" content="#ffffff">
+<script>try{if(localStorage.getItem("fysio-tema")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<link rel="stylesheet" href="assets/start.css">
+<script src="datum/datum.js"></script>
+</head>
+<!--
+  STARTSIDAN – redigeras för hand.
+
+  Nytt verktyg som gäller alla kurser: kopiera en <li> under "Verktyg".
+  Ny kurs: kopiera en <li> under "Kurser" och lägg kursens filer i kurser/<kurskod>/.
+      Ny termin: lägg till en ny <h3>Termin</h3> + <ul class="list"> ovanför den förra.
+  Kurs avslutad: flytta dess <li> in i Arkiv längst ned (ta bort kommentartecknen runt Arkiv första gången).
+
+  Mall för en kurs:
+      <li>
+        <a class="main" href="kurser/KOD/index.html"><span class="t">Kursnamn</span><span class="meta">KOD</span></a>
+        <p>En mening om vad som finns.</p>
+        <div class="sub"><a href="kurser/KOD/datum.html">Datum</a></div>   (valfri rad med genvägar)
+      </li>
+-->
+<body>
+<!-- Bandet med temaknappen: kopierat från brodsmulor.nav("Studieverktyg", home=True). Gäller hela webbplatsen. -->
+<nav id="fysio-nav" aria-label="Var du är"><style>#fysio-nav{box-sizing:border-box;display:flex;align-items:center;height:48px;margin:0;padding:0 max(0px,calc(1rem - (100vw - 100%) / 2));position:relative;z-index:50;background:#4F0433;box-shadow:0 0 0 100vmax #4F0433;clip-path:inset(0 -100vmax);color:#fff;font:600 15px/1.3 'DM Sans',Arial,sans-serif;text-align:left}#fysio-nav ol{list-style:none;display:flex;align-items:center;gap:.55rem;margin:0;padding:0;min-width:0;white-space:nowrap}#fysio-nav li{display:flex;align-items:center;gap:.55rem;margin:0;padding:0;min-width:0}#fysio-nav li+li::before{content:'\203A';color:#EDDBE4;font-weight:400;font-size:18px}#fysio-nav a{color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.4)}#fysio-nav a:hover{color:#fff;border-bottom-color:#FF876F}#fysio-nav a.hem{background:#FF876F;color:#4F0433;border:0;padding:.3rem .75rem;font-weight:700;flex:none}#fysio-nav a.hem:hover{background:#fff;color:#4F0433}#fysio-nav li:not(:first-child){overflow:hidden}#fysio-nav li:not(:first-child)>*{overflow:hidden;text-overflow:ellipsis}#fysio-nav [aria-current]{color:#EDDBE4;font-weight:500}#fysio-nav .tema{margin-left:auto;flex:none;padding:.1rem 0 .05rem;border:0;border-bottom:1px solid rgba(255,255,255,.4);background:none;color:#fff;font:500 14px/1.3 'DM Sans',Arial,sans-serif;cursor:pointer}#fysio-nav .tema:hover{border-bottom-color:#FF876F}#fysio-nav .tema:focus-visible,#fysio-nav a:focus-visible{outline:2px solid #FF876F;outline-offset:3px}body>.theme-btn{margin-top:48px}@media (max-width:480px){#fysio-nav{font-size:14px}#fysio-nav a.hem{padding:.25rem .55rem}#fysio-nav .tema .l{display:none}}@media print{#fysio-nav{display:none}}</style><ol><li><span aria-current="page">Studieverktyg</span></li></ol><button class="tema" type="button" id="fysio-tema">Mörkt<span class="l"> läge</span></button><script>(function(){var r=document.documentElement,b=document.getElementById('fysio-tema'),M='dark';function dark(){return M==='dark'?r.getAttribute('data-theme')==='dark':r.getAttribute('data-theme')!=='light'}function lbl(){b.innerHTML=dark()?'Ljust<span class="l"> läge</span>':'Mörkt<span class="l"> läge</span>'}b.addEventListener('click',function(){var d=!dark();if(M==='dark'){if(d)r.setAttribute('data-theme','dark');else r.removeAttribute('data-theme')}else{if(d)r.removeAttribute('data-theme');else r.setAttribute('data-theme','light')}try{if(d)localStorage.setItem('fysio-tema','dark');else localStorage.removeItem('fysio-tema')}catch(e){}lbl()});lbl()})();</script></nav>
+
+<header class="hero">
+  <div class="tag">Fysioterapeutprogrammet, KI · kull HT25</div>
+  <h1>Studieverktyg</h1>
+  <p class="sub">Interaktiva verktyg för undersökning, journalföring och kurserna. Välj nedan.</p>
+</header>
+
+<main>
+
+  <!-- Härnäst: fylls i av skriptet längst ned, ur datum/datum.js. Redigera inte listan för hand. -->
+  <section class="harnast" id="harnast" hidden>
+    <h2>Härnäst</h2>
+    <ol id="harnast-lista"></ol>
+    <p class="harnast-mer" id="harnast-mer"></p>
+  </section>
+
+  <section>
+    <h2>Verktyg</h2>
+    <ul class="boxes">
+      <li>
+        <a class="main" href="lathund/index.html"><span class="t">Lathund</span></a>
+        <p>Snabbreferens för den fysioterapeutiska undersökningen: testkort, flödesscheman, anatomifigurer och referensdata.</p>
+      </li>
+      <li>
+        <a class="main" href="journal/index.html"><span class="t">Journallexikon</span></a>
+        <p>Sökbart lexikon för journalföring inom fysioterapi i slutenvård.</p>
+      </li>
+      <li>
+        <a class="main" href="datum/index.html"><span class="t">Viktiga datum</span></a>
+        <p>Examinationer, inlämningar och obligatoriska moment framåt i alla pågående kurser.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Kurser</h2>
+
+    <h3>HT26</h3>
+    <ul class="list">
+      <li>
+        <a class="main" href="kurser/1fy026/index.html"><span class="t">Fysioterapi 3</span><span class="meta">1FY026</span></a>
+        <p>Datum, kort med rätt/fel per modul och övningar inför examinationerna.</p>
+        <div class="sub"><a href="kurser/1fy026/datum.html">Datum</a></div>
+      </li>
+      <li>
+        <a class="main" href="kurser/1fy027/index.html"><span class="t">Fysioterapi i slutenvård</span><span class="meta">1FY027</span></a>
+        <p>En sida per KTC med VFU-platser, datum och kalenderfiler, plus övningar.</p>
+        <div class="sub"><a href="kurser/1fy027/datum.html">Datum</a></div>
+      </li>
+      <li>
+        <a class="main" href="kurser/1fy030/index.html"><span class="t">Medicinska ämnen 1</span><span class="meta">1FY030</span></a>
+        <p>Övningstenta, quiz och flashcards inför tentan, plus neurologi.</p>
+      </li>
+    </ul>
+
+    <!--
+    <details class="arkiv">
+      <summary>Arkiv: tidigare kurser</summary>
+      <h3>VT26</h3>
+      <ul class="list">
+        (flytta avslutade kursers <li> hit)
+      </ul>
+    </details>
+    -->
+  </section>
+
+</main>
+
+<footer>
+  <p>Studentproducerat material, inte kurslitteratur och inte granskat av lärare. Vid skillnad gäller Canvas och TimeEdit.</p>
+  <p>Inga cookies. Verktygen sparar bara egna inställningar och resultat i din webbläsare.</p>
+</footer>
+
+<script>
+/* Härnäst på startsidan: de tre närmaste datumen ur datum/datum.js. */
+(function () {
+  var F = window.FysioDatum; if (!F) return;
+  var L = F.kommande().slice(0, 3);
+  if (!L.length) return;
+  var e = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  document.getElementById("harnast-lista").innerHTML = L.map(function (p) {
+    return '<li><span class="rel">' + F.rel(p) + '</span><a href="datum/index.html#' + p.id + '">' + e(F.datum(p.start, p.end) + " · " + p.title) + '</a>'
+      + '<span class="kurs">' + e(F.data.kurser[p.kurs].namn) + '</span></li>';
+  }).join("");
+  document.getElementById("harnast-mer").innerHTML = '<a href="datum/index.html">Alla datum →</a>';
+  document.getElementById("harnast").hidden = false;
+})();
+</script>
+
+</body>
+</html>

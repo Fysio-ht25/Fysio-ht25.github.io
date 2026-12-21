@@ -1,0 +1,167 @@
+"""Publicera webbplatsen: (bygg) -> kopiera in i docs/ -> kontrollera -> commit -> push.
+
+    py -X utf8 publicera.py            kopiera färdiga sidor, kontrollera, visa ändringar, fråga, pusha
+    py -X utf8 publicera.py --bygg     kör först varje verktygs byggskript (tar några minuter)
+    py -X utf8 publicera.py --torrt    allt utom commit och push (för att se vad som skulle hända)
+    py -X utf8 publicera.py --ja       fråga inte före push
+
+Kopierar bara filerna i KARTA nedan (samma som mappkartan i README.md). Stoppar innan något
+committas om docs/ innehåller en fil som inte står i kartan, eller om något privat hittas:
+TimeEdit-länken, lärarnamn ur TimeEdit, Journalmeningar, Med 1-övningstentan eller egen registreringsstatus.
+Lathundens EPUB byggs aldrig här.
+"""
+import re
+import shutil
+import subprocess
+import sys
+from datetime import date
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent          # D:\Fysio\Webbplats
+ROOT = HERE.parent                              # D:\Fysio
+DOCS = HERE / "docs"
+DATUM = ROOT / "Datum"
+
+# (källmapp under D:\Fysio, filmönster, mål i docs/, nytt namn eller None)
+KARTA = [
+    ("Fysioterapi/lathund", "index.html", "lathund", None),
+    ("Fysioterapi/lathund", "LICENSE", "lathund", "LICENSE.txt"),
+    ("Fysioterapi/Slutenvård/Journal", "Journallexikon.html", "journal", "index.html"),
+    ("Datum/ut/datum", "index.html", "datum", None),
+    ("Datum/ut/datum", "datum.js", "datum", None),
+    ("Fysioterapi/Fysioterapi 3/Interaktiva", "index.html", "kurser/1fy026", None),
+    ("Fysioterapi/Fysioterapi 3/Interaktiva", "datum.html", "kurser/1fy026", None),
+    ("Fysioterapi/Fysioterapi 3/Interaktiva", "modul[1-6].html", "kurser/1fy026", None),
+    ("Fysioterapi/Slutenvård/Interaktiva/site", "*.html", "kurser/1fy027", None),
+    ("Fysioterapi/Slutenvård/Interaktiva/site", "*.ics", "kurser/1fy027", None),
+    ("Medicin/Medicinska ämnen 1/Revision guides/Interaktiva/webb", "*.html", "kurser/1fy030", None),
+    ("Webbplats/assets", "start.css", "assets", None),
+    ("Webbplats/assets/fonts", "*.woff2", "assets/fonts", None),
+]
+# Får aldrig publiceras, även om en fil med namnet dyker upp i en källmapp.
+# Övningstentan innehåller riktiga tentafrågor (användaren, 2026-12-21).
+ALDRIG = {"med1-ovningstenta.html", "Meningar.html"}
+
+# Filer i docs/ som inte kopieras men får finnas. .genererad (gamla skriptet) står i .gitignore.
+EGNA = {"index.html", ".nojekyll", ".genererad"}
+
+# (arbetsmapp under D:\Fysio, kommando). Lathundens build_epub.py körs aldrig.
+BYGG = [
+    ("Fysioterapi/lathund", ["build.py"]),
+    ("Fysioterapi/Slutenvård/Journal", ["build.py"]),
+    ("Fysioterapi/Fysioterapi 3/Interaktiva", ["build.py"]),
+    ("Fysioterapi/Slutenvård/Interaktiva/bygg", ["build.py"]),
+    ("Medicin/Medicinska ämnen 1/Revision guides/Interaktiva/källa", ["build.py"]),
+    ("Datum", ["build.py"]),
+]
+
+
+def stopp(msg):
+    sys.exit(f"\nSTOPP: {msg}\nInget har committats.")
+
+
+def git(*args, check=True):
+    r = subprocess.run(["git", *args], cwd=HERE, capture_output=True, text=True, encoding="utf-8")
+    if check and r.returncode:
+        stopp(f"git {' '.join(args)} misslyckades:\n{r.stderr.strip()}")
+    return r.stdout.strip()
+
+
+def bygg():
+    for mapp, cmd in BYGG:
+        print(f"Bygger {mapp} …")
+        r = subprocess.run([sys.executable, "-X", "utf8", *cmd], cwd=ROOT / mapp)
+        if r.returncode and mapp == "Datum":  # utan nät: använd senast hämtade TimeEdit
+            print("  TimeEdit gick inte att hämta; bygger med senast hämtade.")
+            r = subprocess.run([sys.executable, "-X", "utf8", *cmd, "--offline"], cwd=ROOT / mapp)
+        if r.returncode:
+            stopp(f"bygget i {mapp} misslyckades")
+
+
+def kopiera():
+    tillatna = set(EGNA)
+    for kalla, monster, mal, namn in KARTA:
+        filer = sorted((ROOT / kalla).glob(monster))
+        if not filer:
+            stopp(f"hittade inga filer {monster} i {kalla}")
+        (DOCS / mal).mkdir(parents=True, exist_ok=True)
+        for f in filer:
+            if f.name in ALDRIG:
+                continue
+            dst = DOCS / mal / (namn or f.name)
+            shutil.copyfile(f, dst)
+            tillatna.add(dst.relative_to(DOCS).as_posix())
+    return tillatna
+
+
+def kontrollera(tillatna):
+    fel = []
+    for f in DOCS.rglob("*"):
+        if f.is_file():
+            rel = f.relative_to(DOCS).as_posix()
+            if rel not in tillatna:
+                fel.append(f"okänd fil i docs/: {rel} (finns inte i kartan; ta bort den eller lägg till den i KARTA)")
+            if "meningar" in rel.lower():
+                fel.append(f"Journalmeningar är privat: {rel}")
+            if f.name in ALDRIG or "ovningstenta" in rel.lower():
+                fel.append(f"får inte publiceras: {rel}")
+
+    privat = []
+    te = DATUM / "timeedit.txt"
+    if te.exists():
+        url = te.read_text(encoding="utf-8").strip()
+        privat.append(("TimeEdit-länken", url.rsplit("/", 1)[-1].split(".")[0]))
+    cache = DATUM / "cache" / "timeedit.ics"
+    if cache.exists():
+        t = cache.read_text(encoding="utf-8").replace("\r\n ", "").replace("\n ", "")
+        for falt in re.findall(r"(?:Lärare|Föreläsare|Handledare|Examinator)[^:\\]*:\s*([^\\\n]+)", t):
+            for namn in re.split(r",| och ", falt):
+                namn = namn.strip()
+                if re.fullmatch(r"[A-ZÅÄÖ][\wåäöé-]+(?: [A-ZÅÄÖ][\wåäöé-]+)+", namn):
+                    privat.append(("lärarnamn ur TimeEdit", namn))
+    privat.append(("registreringsstatus ur Ladok", "Inte registrerad"))
+    privat.append(("länk till övningstentan", "med1-ovningstenta"))
+
+    for f in DOCS.rglob("*"):
+        if f.suffix in (".html", ".js", ".ics", ".txt", ".css"):
+            s = f.read_text(encoding="utf-8", errors="ignore")
+            for vad, strang in privat:
+                if strang and strang in s:
+                    fel.append(f"{vad} finns i {f.relative_to(DOCS).as_posix()}")
+    if fel:
+        stopp("\n  " + "\n  ".join(fel))
+    print(f"Kontroll OK: {len(tillatna)} tillåtna filer, inget privat hittat "
+          f"({sum(1 for v, _ in privat if v.startswith('lärar'))} lärarnamn kontrollerade).")
+
+
+def main():
+    a = set(sys.argv[1:])
+    if a - {"--bygg", "--torrt", "--ja"}:
+        sys.exit(__doc__)
+    if "--bygg" in a:
+        bygg()
+    kontrollera(kopiera())
+
+    andrat = git("status", "--short", "--untracked-files=all")
+    if not andrat:
+        print("Inget har ändrats sedan förra publiceringen.")
+        return
+    print("\nÄndringar:\n" + andrat)
+    if "--torrt" in a:
+        print("\n--torrt: inget committat.")
+        return
+    if not git("remote", check=False):
+        stopp("repot har ingen GitHub-adress. Kör en gång:\n"
+              "  git remote add origin https://github.com/fysio-ht25/fysio-ht25.github.io.git")
+    if "--ja" not in a and input("\nCommitta och pusha? [j/N] ").strip().lower() != "j":
+        print("Avbrutet; inget committat.")
+        return
+    git("add", "-A")
+    git("commit", "-q", "-m", f"Uppdatera webbplatsen {date.today().isoformat()}")
+    print("Pushar …")
+    git("push", "-u", "origin", "main")
+    print("Klart. GitHub Pages uppdaterar webbplatsen inom någon minut: https://fysio-ht25.github.io/")
+
+
+if __name__ == "__main__":
+    main()

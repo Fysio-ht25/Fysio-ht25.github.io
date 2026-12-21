@@ -1,0 +1,127 @@
+{
+  "titel": "Studieverktyg",
+  "tagg": "Fysioterapeutprogrammet, KI · kull HT25",
+  "ingress": "Interaktiva verktyg för undersökning, journalföring och kurserna. Välj nedan.",
+  "verktyg": [
+    {
+      "id": "lathund",
+      "titel": "Lathund",
+      "beskrivning": "Snabbreferens för den fysioterapeutiska undersökningen: testkort, flödesscheman, anatomifigurer och referensdata.",
+      "mal": "lathund",
+      "kalla": "Fysioterapi/lathund",
+      "bygg": ["{python}", "build.py"],
+      "filer": {
+        "index.html": "index.html",
+        "LICENSE": "LICENSE.txt"
+      }
+    },
+    {
+      "id": "journal",
+      "titel": "Journallexikon",
+      "beskrivning": "Sökbart lexikon för journalföring inom fysioterapi i slutenvård.",
+      "mal": "journal",
+      "kalla": "Fysioterapi/Slutenvård/Journal",
+      "bygg": ["{python}", "build.py"],
+      "filer": {
+        "Journallexikon.html": "index.html"
+      }
+    }
+  ],
+  "kurser": [
+    {
+      "id": "1fy026",
+      "titel": "Fysioterapi 3",
+      "kod": "1FY026",
+      "termin": "HT26",
+      "status": "aktuell",
+      "beskrivning": "Datum, kort med rätt/fel per modul och övningar inför examinationerna.",
+      "mal": "kurser/1fy026",
+      "kalla": "Fysioterapi/Fysioterapi 3/Interaktiva",
+      "bygg": ["{python}", "build.py"],
+      "filer": {
+        "index.html": "index.html",
+        "datum.html": "datum.html",
+        "modul1.html": "modul1.html",
+        "modul2.html": "modul2.html",
+        "modul3.html": "modul3.html",
+        "modul4.html": "modul4.html",
+        "modul5.html": "modul5.html",
+        "modul6.html": "modul6.html"
+      },
+      "lankar": [
+        {"titel": "Datum", "href": "datum.html"}
+      ],
+      "sidor": {
+        "datum.html": "Datum",
+        "modul1.html": "M1 Stress",
+        "modul2.html": "M2 Rörelsesystemet",
+        "modul3.html": "M3 Rehabträning",
+        "modul4.html": "M4 Levnadsvanor",
+        "modul5.html": "M5 Neurologi",
+        "modul6.html": "M6 Andning och cirkulation"
+      }
+    },
+    {
+      "id": "1fy027",
+      "titel": "Fysioterapi i slutenvård",
+      "kod": "1FY027",
+      "termin": "HT26",
+      "status": "aktuell",
+      "beskrivning": "En sida per KTC med VFU-platser, datum och kalenderfiler, plus övningar.",
+      "mal": "kurser/1fy027",
+      "kalla": "Fysioterapi/Slutenvård/Interaktiva/site",
+      "bygg": ["{python}", "-X", "utf8", "build.py"],
+      "byggmapp": "Fysioterapi/Slutenvård/Interaktiva/bygg",
+      "filer": {
+        "index.html": "index.html",
+        "datum.html": "datum.html",
+        "beslut.html": "beslut.html",
+        "etik.html": "etik.html",
+        "kmt.html": "kmt.html",
+        "omraden.html": "omraden.html",
+        "processen.html": "processen.html",
+        "solna.html": "solna.html",
+        "sos.html": "sos.html",
+        "huddinge.html": "huddinge.html",
+        "danderyd.html": "danderyd.html",
+        "solna.ics": "solna.ics",
+        "sos.ics": "sos.ics",
+        "huddinge.ics": "huddinge.ics",
+        "danderyd.ics": "danderyd.ics"
+      },
+      "lankar": [
+        {"titel": "Datum", "href": "datum.html"}
+      ],
+      "sidor": {
+        "datum.html": "Datum"
+      }
+    },
+    {
+      "id": "1fy030",
+      "titel": "Medicinska ämnen 1",
+      "kod": "1FY030",
+      "termin": "HT26",
+      "status": "aktuell",
+      "beskrivning": "Övningstenta, quiz och flashcards inför tentan, plus neurologi.",
+      "mal": "kurser/1fy030",
+      "kalla": "Medicin/Medicinska ämnen 1/Revision guides/Interaktiva/webb",
+      "bygg": ["{python}", "build.py"],
+      "byggmapp": "Medicin/Medicinska ämnen 1/Revision guides/Interaktiva/källa",
+      "filer": {
+        "index.html": "index.html",
+        "med1-ovningstenta.html": "med1-ovningstenta.html",
+        "med1-quiz.html": "med1-quiz.html",
+        "med1-flashcards.html": "med1-flashcards.html",
+        "neuro-quiz.html": "neuro-quiz.html",
+        "neuro-flashcards.html": "neuro-flashcards.html"
+      },
+      "sidor": {
+        "med1-ovningstenta.html": "Övningstenta",
+        "med1-quiz.html": "Flervalsfrågor",
+        "med1-flashcards.html": "Repetitionskort",
+        "neuro-quiz.html": "Neurologi: flervalsfrågor",
+        "neuro-flashcards.html": "Neurologi: repetitionskort"
+      }
+    }
+  ]
+}
