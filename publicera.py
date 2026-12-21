@@ -113,7 +113,8 @@ def kopiera():
             if f.name in ALDRIG:
                 continue
             dst = DOCS / mal / (namn or f.name)
-            shutil.copyfile(f, dst)
+            if not dst.exists() or dst.read_bytes() != f.read_bytes():  # orörda filer behåller sin tidsstämpel
+                shutil.copyfile(f, dst)
             tillatna.add(dst.relative_to(DOCS).as_posix())
     return tillatna
 
@@ -187,8 +188,13 @@ def main():
         return
     if andrat:
         git("add", "-A")
-        git("commit", "-q", "-m", f"Uppdatera webbplatsen {date.today().isoformat()}")
-    pusha()
+        # Git kan visa en fil som ändrad fast bara radsluten skiljer; då finns inget att committa.
+        if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=HERE).returncode:
+            git("commit", "-q", "-m", f"Uppdatera webbplatsen {date.today().isoformat()}")
+    if ej_uppladdade():
+        pusha()
+    else:
+        print("Inget att ladda upp.")
 
 
 if __name__ == "__main__":
