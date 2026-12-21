@@ -45,6 +45,22 @@ h3{font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
 .boxes .sub a{text-decoration:none}
 .boxes .sub a::before{content:"→ "}
 .arkiv{margin-top:2rem}
+/* Kurser: pågående kurs + terminsflikar */
+.aktuell{margin-top:1.2rem;padding:.2rem 1.1rem .4rem;background:var(--box);border-top:4px solid var(--band)}
+.aktuell h3{margin-top:.9rem}
+.aktuell .list{border-top:0;margin-top:.2rem}
+.aktuell .list li:last-child{border-bottom:0}
+.flikar{display:flex;flex-wrap:wrap;gap:.2rem 1.6rem;margin-top:2rem;border-bottom:1px solid var(--rule)}
+.flikar button{font:inherit;font-size:15px;font-weight:600;letter-spacing:.06em;color:var(--mute);background:none;border:0;
+  border-bottom:3px solid transparent;margin-bottom:-1px;padding:.5rem 0 .45rem;cursor:pointer}
+.flikar button:hover{color:var(--strong)}
+.flikar button[aria-selected="true"]{color:var(--strong);border-bottom-color:var(--hl)}
+.flikar button:focus-visible{outline:2px solid var(--hl);outline-offset:3px}
+.med-flikar .tlbl{display:none}
+.med-flikar .termin .list{border-top:0;margin-top:0}
+.list li.kommer:hover{background:none}
+.list .kommer .main{color:var(--mute)}
+.list .kommer .t{font-weight:600}
 /* Härnäst (ur datum/datum.js) */
 .harnast{margin-top:2rem;padding:1.1rem 1.3rem 1rem;background:var(--box);border-top:4px solid var(--band)}
 .harnast h2{margin:0 0 .5rem;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}

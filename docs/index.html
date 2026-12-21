@@ -13,15 +13,22 @@
 <!--
   STARTSIDAN – redigeras för hand.
 
-  Nytt verktyg som gäller alla kurser: kopiera en <li> under "Verktyg".
-  ORDNING: det senaste överst, alltid. Ett nytt verktyg eller en ny kurs läggs FÖRST i sin lista,
-  och inom en termin står kurserna i omvänd tidsordning (pågående/senaste kursen överst).
-  Ny kurs: kopiera en <li> och lägg den först under "Kurser"; lägg kursens filer i kurser/<kurskod>/.
-      Ny termin: lägg till en ny <h3>Termin</h3> + <ul class="list"> ovanför den förra.
-  Kurs avslutad: flytta dess <li> in i Arkiv längst ned (ta bort kommentartecknen runt Arkiv första gången).
+  Nytt verktyg som gäller alla kurser: kopiera en <li> och lägg den FÖRST under "Verktyg".
+  ORDNING: under "Verktyg" står det senaste verktyget överst. Under "Kurser" gäller tidsordning:
+  terminsflikarna från vänster i tidsordning (HT26, VT27 …) och kurserna inom en termin efter
+  startdatum, tidigaste först. Pågående kurs visas dessutom överst av sig själv.
+
+  KURSER visas som flikar, en per termin (<div class="termin" data-termin="VT27">). Flikarna
+  byggs av skriptet längst ned; "Pågående kurs" överst fylls i av sig själv med de kurser vars
+  period (data-fran–data-till, ÅÅÅÅ-MM-DD, ur Ladok) omfattar dagens datum.
+  Ny termin: kopiera ett helt <div class="termin"> och lägg det SIST (efter den förra).
+  Ny kurs som ännu saknar verktyg: <li class="kommer"> med <div class="main"> i stället för länk.
+  Kursen får verktyg: byt <div class="main"> mot <a class="main" href="kurser/KOD/index.html">
+  och ta bort class="kommer". Avslutade kurser ligger kvar i sin termin.
+  Medicinska ämnen 1: periodens början (2026-08-31) är ungefärlig; den styr bara "Pågående".
 
   Mall för en kurs:
-      <li>
+      <li data-fran="ÅÅÅÅ-MM-DD" data-till="ÅÅÅÅ-MM-DD">
         <a class="main" href="kurser/KOD/index.html"><span class="t">Kursnamn</span><span class="meta">KOD</span></a>
         <p>En mening om vad som finns.</p>
         <div class="sub"><a href="kurser/KOD/datum.html">Datum</a></div>   (valfri rad med genvägar)
@@ -64,36 +71,63 @@
     </ul>
   </section>
 
-  <section>
+  <!-- KURSER: pågående kurs(er) överst (skriptet väljer dem ur data-fran/data-till), sedan en flik per termin.
+       Terminerna i tidsordning från vänster (HT26, VT27 …); kurserna inom en termin i tidsordning (tidigaste först). -->
+  <section class="kurser" id="kurser">
     <h2>Kurser</h2>
 
-    <h3>HT26</h3>
-    <ul class="list">
-      <li>
-        <a class="main" href="kurser/1fy027/index.html"><span class="t">Fysioterapi i slutenvård</span><span class="meta">1FY027</span></a>
-        <p>En sida per KTC med VFU-platser, datum och kalenderfiler, plus övningar.</p>
-        <div class="sub"><a href="kurser/1fy027/datum.html">Datum</a></div>
-      </li>
-      <li>
-        <a class="main" href="kurser/1fy026/index.html"><span class="t">Fysioterapi 3</span><span class="meta">1FY026</span></a>
-        <p>Datum, kort med rätt/fel per modul och övningar inför examinationerna.</p>
-        <div class="sub"><a href="kurser/1fy026/datum.html">Datum</a></div>
-      </li>
-      <li>
-        <a class="main" href="kurser/1fy030/index.html"><span class="t">Medicinska ämnen 1</span><span class="meta">1FY030</span></a>
-        <p>Quiz och flashcards inför tentan, plus neurologi.</p>
-      </li>
-    </ul>
+    <div class="aktuell" id="aktuell" hidden>
+      <h3 id="aktuell-rubrik">Pågående kurs</h3>
+      <ul class="list" id="aktuell-lista"></ul>
+    </div>
 
-    <!--
-    <details class="arkiv">
-      <summary>Arkiv: tidigare kurser</summary>
-      <h3>VT26</h3>
+    <div class="flikar" role="tablist" aria-label="Termin" id="flikar" hidden></div>
+
+    <div class="termin" data-termin="HT26">
+      <h3 class="tlbl">HT26</h3>
       <ul class="list">
-        (flytta avslutade kursers <li> hit)
+        <li data-fran="2026-08-31" data-till="2026-10-01">
+          <a class="main" href="kurser/1fy030/index.html"><span class="t">Medicinska ämnen 1</span><span class="meta">1FY030</span></a>
+          <p>Quiz och flashcards inför tentan, plus neurologi.</p>
+        </li>
+        <li data-fran="2026-10-02" data-till="2026-11-05">
+          <a class="main" href="kurser/1fy026/index.html"><span class="t">Fysioterapi 3</span><span class="meta">1FY026</span></a>
+          <p>Datum, kort med rätt/fel per modul och övningar inför examinationerna.</p>
+          <div class="sub"><a href="kurser/1fy026/datum.html">Datum</a></div>
+        </li>
+        <li data-fran="2026-11-05" data-till="2027-01-15">
+          <a class="main" href="kurser/1fy027/index.html"><span class="t">Fysioterapi i slutenvård</span><span class="meta">1FY027</span></a>
+          <p>En sida per KTC med VFU-platser, datum och kalenderfiler, plus övningar.</p>
+          <div class="sub"><a href="kurser/1fy027/datum.html">Datum</a></div>
+        </li>
       </ul>
-    </details>
-    -->
+    </div>
+
+    <div class="termin" data-termin="VT27">
+      <h3 class="tlbl">VT27</h3>
+      <ul class="list">
+        <li class="kommer" data-fran="2027-01-18" data-till="2027-03-10">
+          <div class="main"><span class="t">Medicinska ämnen 2</span><span class="meta">1FY034</span></div>
+          <p>Startar 18 januari 2027. Verktyg läggs till när kursen startar.</p>
+          <div class="sub"><a href="https://utbildning.ki.se/student-pa-ki/alla-kurs-och-programwebbar/fysioterapeutprogrammet/programoversikt-1fy18/tema-halso-och-sjukvard-medicinska-amnen-2-75-hp">Kurswebb på ki.se</a></div>
+        </li>
+        <li class="kommer" data-fran="2027-01-28" data-till="2027-02-22">
+          <div class="main"><span class="t">Fysioterapi 4</span><span class="meta">1FY032</span></div>
+          <p>Startar 28 januari 2027. Verktyg läggs till när kursen startar.</p>
+          <div class="sub"><a href="https://utbildning.ki.se/student-pa-ki/alla-kurs-och-programwebbar/fysioterapeutprogrammet/programoversikt-1fy18/tema-intervention-fysioterapi-4-45-hp">Kurswebb på ki.se</a></div>
+        </li>
+        <li class="kommer" data-fran="2027-03-11" data-till="2027-05-02">
+          <div class="main"><span class="t">Fysioterapi för barn och äldre</span><span class="meta">1FY033</span></div>
+          <p>Startar 11 mars 2027. Verktyg läggs till när kursen startar.</p>
+          <div class="sub"><a href="https://utbildning.ki.se/student-pa-ki/alla-kurs-och-programwebbar/fysioterapeutprogrammet/programoversikt-1fy18/tema-halso-och-sjukvard-fysioterapi-for-barn-och-aldre-105-hp">Kurswebb på ki.se</a></div>
+        </li>
+        <li class="kommer" data-fran="2027-05-03" data-till="2027-06-06">
+          <div class="main"><span class="t">Vetenskapsmetodik</span><span class="meta">1FY031</span></div>
+          <p>Startar 3 maj 2027. Verktyg läggs till när kursen startar.</p>
+          <div class="sub"><a href="https://utbildning.ki.se/student-pa-ki/alla-kurs-och-programwebbar/fysioterapeutprogrammet/programoversikt-1fy18/tema-vetenskapligt-arbete-vetenskapsmetodik-75-hp">Kurswebb på ki.se</a></div>
+        </li>
+      </ul>
+    </div>
   </section>
 
 </main>
@@ -119,5 +153,43 @@
 })();
 </script>
 
+<script>
+/* Kurser: pågående kurs(er) överst och en flik per termin. Utan skript syns alla terminer under varandra. */
+(function () {
+  var sek = document.getElementById("kurser"), d = new Date();
+  var idag = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  var paneler = [].slice.call(sek.querySelectorAll(".termin"));
+  var nu = [].slice.call(sek.querySelectorAll(".termin li[data-fran]")).filter(function (li) {
+    return li.dataset.fran <= idag && idag <= li.dataset.till;
+  });
+  if (nu.length) {
+    var ul = document.getElementById("aktuell-lista");
+    nu.forEach(function (li) { ul.appendChild(li.cloneNode(true)); });
+    document.getElementById("aktuell-rubrik").textContent = nu.length > 1 ? "Pågående kurser" : "Pågående kurs";
+    document.getElementById("aktuell").hidden = false;
+  }
+  var vald = nu.length ? paneler.indexOf(nu[0].closest(".termin")) : 0;
+  var rad = document.getElementById("flikar"), knappar = [];
+  paneler.forEach(function (p, i) {
+    var b = document.createElement("button"), id = "termin-" + p.dataset.termin;
+    b.type = "button"; b.setAttribute("role", "tab"); b.id = id + "-flik"; b.textContent = p.dataset.termin;
+    b.setAttribute("aria-controls", id); p.id = id; p.setAttribute("role", "tabpanel"); p.setAttribute("aria-labelledby", b.id);
+    b.addEventListener("click", function () { visa(i); });
+    b.addEventListener("keydown", function (e) {
+      var n = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : -1;
+      if (n >= 0 && n < paneler.length) { visa(n); knappar[n].focus(); e.preventDefault(); }
+    });
+    rad.appendChild(b); knappar.push(b);
+  });
+  function visa(n) {
+    paneler.forEach(function (p, i) {
+      p.hidden = i !== n;
+      knappar[i].setAttribute("aria-selected", i === n ? "true" : "false");
+      knappar[i].tabIndex = i === n ? 0 : -1;
+    });
+  }
+  sek.classList.add("med-flikar"); rad.hidden = false; visa(vald < 0 ? 0 : vald);
+})();
+</script>
 </body>
 </html>

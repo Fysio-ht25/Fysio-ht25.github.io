@@ -70,9 +70,13 @@ Får kursen en egen sida: fyll i `href` i `kurser.json`, lägg till kursen på s
 
 ## Startsidan
 
-**Det senaste överst, alltid** (användaren, 2026-12-21). Nya verktyg och kurser läggs först i sin lista;
-kurserna inom en termin står i omvänd tidsordning och nyaste terminen överst. Gäller också
-listor inne i verktygen när nya delar läggs till.
+**Ordning** (användaren, 2026-12-21). *Verktyg:* det senaste verktyget överst. *Kurser:* tidsordning –
+terminsflikarna från vänster (HT26, VT27 …) och kurserna inom en termin efter startdatum, tidigaste först.
+Pågående kurs lyfts dessutom upp överst av sig själv.
+
+**Kurser** visas som flikar, en per termin, med **Pågående kurs** överst. Den väljs
+automatiskt ur varje kurs period (`data-fran`/`data-till`, Ladokdatum). Kommande kurser utan verktyg står
+med `class="kommer"`, utan länk till verktyg men med länk till kurswebben på ki.se.
 
 `docs/index.html` redigeras för hand. Kommentaren högst upp i filen visar hur man lägger till
 ett verktyg eller en kurs och hur en avslutad kurs flyttas till Arkiv.
