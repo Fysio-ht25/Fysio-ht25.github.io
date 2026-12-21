@@ -56,15 +56,39 @@ BYGG = [
 ]
 
 
-def stopp(msg):
-    sys.exit(f"\nSTOPP: {msg}\nInget har committats.")
+def stopp(msg, efter="Inget har committats."):
+    sys.exit(f"\nSTOPP: {msg}\n{efter}")
 
 
-def git(*args, check=True):
+def git(*args, check=True, efter="Inget har committats."):
     r = subprocess.run(["git", *args], cwd=HERE, capture_output=True, text=True, encoding="utf-8")
     if check and r.returncode:
-        stopp(f"git {' '.join(args)} misslyckades:\n{r.stderr.strip()}")
+        stopp(f"git {' '.join(args)} misslyckades:\n{r.stderr.strip()}", efter)
     return r.stdout.strip()
+
+
+def ej_uppladdade():
+    """Antal lokala commits som inte finns på GitHub än."""
+    if git("rev-parse", "--verify", "-q", "HEAD", check=False) == "":
+        return 0
+    if git("rev-parse", "--verify", "-q", "origin/main", check=False) == "":
+        return int(git("rev-list", "--count", "HEAD"))
+    return int(git("rev-list", "--count", "origin/main..HEAD"))
+
+
+def pusha():
+    print("Pushar …")
+    r = subprocess.run(["git", "push", "-u", "origin", "main"], cwd=HERE, capture_output=True, text=True, encoding="utf-8")
+    if r.returncode:
+        hjalp = ""
+        if "GH007" in r.stderr:
+            hjalp = ("\nGitHub stoppar uppladdningar som visar en privat e-postadress. Använd din noreply-adress\n"
+                     "(GitHub > Settings > Emails), skriv om den sparade ändringen och kör skriptet igen:\n"
+                     '  git config --global user.email "DIN-NOREPLY-ADRESS"\n'
+                     "  git commit --amend --reset-author --no-edit")
+        stopp(f"uppladdningen misslyckades:\n{r.stderr.strip()}{hjalp}",
+              "Ändringarna är sparade lokalt (committade) men inte uppladdade. Kör skriptet igen när felet är åtgärdat.")
+    print("Klart. GitHub Pages uppdaterar webbplatsen inom någon minut: https://fysio-ht25.github.io/")
 
 
 def bygg():
@@ -143,24 +167,28 @@ def main():
     kontrollera(kopiera())
 
     andrat = git("status", "--short", "--untracked-files=all")
-    if not andrat:
+    vantar = ej_uppladdade() if git("remote", check=False) else 0
+    if not andrat and not vantar:
         print("Inget har ändrats sedan förra publiceringen.")
         return
-    print("\nÄndringar:\n" + andrat)
+    if andrat:
+        print("\nÄndringar:\n" + andrat)
+    if vantar:
+        print(f"\n{vantar} sparad(e) ändring(ar) väntar på att laddas upp.")
     if "--torrt" in a:
-        print("\n--torrt: inget committat.")
+        print("\n--torrt: inget committat eller uppladdat.")
         return
     if not git("remote", check=False):
         stopp("repot har ingen GitHub-adress. Kör en gång:\n"
-              "  git remote add origin https://github.com/fysio-ht25/fysio-ht25.github.io.git")
-    if "--ja" not in a and input("\nCommitta och pusha? [j/N] ").strip().lower() != "j":
-        print("Avbrutet; inget committat.")
+              "  git remote add origin https://github.com/Fysio-ht25/Fysio-ht25.github.io.git")
+    fraga = "Committa och pusha?" if andrat else "Ladda upp?"
+    if "--ja" not in a and input(f"\n{fraga} [j/N] ").strip().lower() != "j":
+        print("Avbrutet; inget committat eller uppladdat.")
         return
-    git("add", "-A")
-    git("commit", "-q", "-m", f"Uppdatera webbplatsen {date.today().isoformat()}")
-    print("Pushar …")
-    git("push", "-u", "origin", "main")
-    print("Klart. GitHub Pages uppdaterar webbplatsen inom någon minut: https://fysio-ht25.github.io/")
+    if andrat:
+        git("add", "-A")
+        git("commit", "-q", "-m", f"Uppdatera webbplatsen {date.today().isoformat()}")
+    pusha()
 
 
 if __name__ == "__main__":
