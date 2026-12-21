@@ -31,7 +31,6 @@ Första gången: `git remote add origin https://github.com/fysio-ht25/fysio-ht25
 | `lathund/LICENSE.txt` | `Fysioterapi\lathund\LICENSE` | – |
 | `journal/index.html` | `Fysioterapi\Slutenvård\Journal\Journallexikon.html` (byt namn) | `py -X utf8 build.py` i `Journal\` |
 | `datum/index.html`, `datum/datum.js` | `Datum\ut\datum\` (båda filerna) | `py -X utf8 build.py` i `Datum\` |
-| `sok/index.html` | `Resources\Söksträng\ut\index.html` | `py -X utf8 build.py` i `Söksträng\` |
 | `kurser/1fy026/*.html` | `Fysioterapi\Fysioterapi 3\Interaktiva\*.html` | `py -X utf8 build.py` i `Interaktiva\` |
 | `kurser/1fy027/*.html`, `*.ics` | `Fysioterapi\Slutenvård\Interaktiva\site\` (allt) | `py -X utf8 build.py` i `Interaktiva\bygg\` |
 | `kurser/1fy030/*.html` | `Medicin\Medicinska ämnen 1\Revision guides\Interaktiva\webb\*.html` | `py -X utf8 build.py` i `Interaktiva\källa\` |
@@ -87,3 +86,5 @@ ett verktyg eller en kurs och hur en avslutad kurs flyttas till Arkiv.
 `publish.py`, `site.json` och `docs/.genererad` är från den tidigare skriptlösningen och kan tas bort (ersatt av `publicera.py`).
 `.claude/launch.json` är en förhandsvisningsserver som jag (Claude) skapade av misstag här; den hör inte till webbplatsen och kan tas bort.
 `publish.py` stoppar direkt om den körs.
+
+Söksträngsbyggaren (`Resources\Söksträng\`) är avpublicerad (2026-12-21): raderna står bortkommenterade i `publicera.py`. Den kan komma tillbaka på en framtida sida med miniverktyg (kalkylatorer m.m.).
