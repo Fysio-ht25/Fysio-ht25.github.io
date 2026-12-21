@@ -35,6 +35,7 @@ KARTA = [
     ("Fysioterapi/Slutenvård/Interaktiva/site", "*.html", "kurser/1fy027", None),
     ("Fysioterapi/Slutenvård/Interaktiva/site", "*.ics", "kurser/1fy027", None),
     ("Medicin/Medicinska ämnen 1/Revision guides/Interaktiva/webb", "*.html", "kurser/1fy030", None),
+    ("Resources/Söksträng/ut", "index.html", "sok", None),
     ("Resources/Webbplats/assets", "start.css", "assets", None),
     ("Resources/Webbplats/assets/fonts", "*.woff2", "assets/fonts", None),
 ]
@@ -53,6 +54,7 @@ BYGG = [
     ("Fysioterapi/Slutenvård/Interaktiva/bygg", ["build.py"]),
     ("Medicin/Medicinska ämnen 1/Revision guides/Interaktiva/källa", ["build.py"]),
     ("Resources/Datum", ["build.py"]),
+    ("Resources/Söksträng", ["build.py"]),
 ]
 
 

@@ -75,7 +75,7 @@ def _toggle_js(mode):
             "try{if(d)localStorage.setItem('" + KEY + "','dark');else localStorage.removeItem('" + KEY + "')}catch(e){}lbl()});lbl()})();")
 
 
-SECTIONS = ("kurser", "lathund", "journal", "datum")
+SECTIONS = ("kurser", "lathund", "journal", "datum", "sok")
 # I ett gammalt fristående repo (första mappen i adressen är inte en av webbplatsens) -> full adress
 _HOME_FIX = ("(function(){var a=document.querySelector('#fysio-nav a.hem'),l=location;"
              "if(a&&l.hostname==='fysio-ht25.github.io'&&['" + "','".join(SECTIONS) + "'].indexOf(l.pathname.split('/')[1])<0)"

@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head><script>try{if(localStorage.getItem("fysio-tema")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Söksträngsbyggare – MeSH och fritext för PubMed</title>
+<meta name="description" content="Bygg söksträngar för PubMed med MeSH-termer och fritext, räkna träffar och för sökloggen.">
+<style>
+@font-face{font-family:'DM Sans';src:url(../assets/fonts/dmsans.woff2) format('woff2');font-weight:100 1000;font-style:normal;font-display:swap}
+*,*::before,*::after{box-sizing:border-box}
+:root{color-scheme:light;--page:#fff;--panel:#F1F1F1;--panel2:#F7F7F7;--hover:#E4E4E4;--ink:#1c1c1c;--mut:#5f5f5f;--line:#d4d4d4;--hair:#e8e8e8;
+ --strong:#4F0433;--accent:#C4452D;--hl:#FF876F;--band:#4F0433;--plum:#870052;--tint:#EDDBE4;--stripe:#F7F7F7;--ok:#2f7a52;--red:#b3261e;--onhl:#fff;--mesh:#4F0433;--meshbg:#EDDBE4;--free:#1c1c1c;--freebg:#F1F1F1}
+:root[data-theme="dark"]{color-scheme:dark;--page:#1f1b1e;--panel:#2c272b;--panel2:#262125;--hover:#3a3439;--ink:#d9d3d6;--mut:#a59da1;--line:#4d4549;--hair:#363034;
+ --strong:#e2cdd8;--accent:#e59a86;--hl:#e59a86;--band:#74264f;--plum:#74264f;--tint:#3a3439;--stripe:rgba(255,255,255,.045);--ok:#86c4a2;--red:#e09a95;--onhl:#1f1b1e;--mesh:#e2cdd8;--meshbg:#74264f;--free:#d9d3d6;--freebg:#3a3439}
+html{background:var(--page)}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 'DM Sans',Arial,sans-serif;hyphens:none}
+main{max-width:56rem;margin:0 auto;padding:1.5rem 1rem 4rem}
+h1{font-size:1.9rem;line-height:1.2;margin:.5rem 0 .4rem;color:var(--strong)}
+h2{font-size:1.15rem;margin:2.2rem 0 .6rem;color:var(--strong);border-bottom:1px solid var(--line);padding-bottom:.3rem}
+.lead{color:var(--mut);margin:0 0 1rem;max-width:44rem}
+a{color:var(--accent)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.btn{background:none;border:1px solid var(--line);padding:.35rem .8rem;border-radius:0;color:inherit;text-decoration:none;display:inline-block}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--band);border-color:var(--band);color:#fff}
+.btn.primary:hover{background:var(--plum)}
+.btn.small{padding:.15rem .55rem;font-size:.85rem}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
+input[type=text],input[type=number],select{background:var(--page);border:1px solid var(--line);border-radius:0;padding:.4rem .55rem}
+details.help{border-left:3px solid var(--hl);background:var(--panel2);padding:.5rem .9rem;margin:0 0 1.2rem;max-width:52rem}
+details.help summary{cursor:pointer;font-weight:600;color:var(--strong)}
+details.help p,details.help li{font-size:.93rem;margin:.4rem 0}
+details.help ul{padding-left:1.2rem;margin:.3rem 0}
+code{font-family:Consolas,'Courier New',monospace;font-size:.9em;background:var(--panel);padding:0 .25rem}
+
+/* Block */
+.block{border-top:3px solid var(--strong);border-bottom:1px solid var(--line);padding:.8rem 0 1rem;margin:0 0 1.2rem;position:relative}
+.block-head{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.block-head .name{flex:1 1 14rem;font-weight:700;color:var(--strong);border:0;border-bottom:1px dashed var(--line);padding:.2rem 0;background:none;font-size:1.05rem}
+.block-head .count{font-size:.9rem;color:var(--mut);white-space:nowrap}
+.and{font-weight:700;color:var(--accent);letter-spacing:.08em;margin:-.6rem 0 .6rem;font-size:.85rem}
+.search{position:relative;display:flex;gap:.4rem;flex-wrap:wrap;margin:.7rem 0 .4rem}
+.search input{flex:1 1 16rem;min-width:0}
+.sugg{position:absolute;left:0;right:0;top:100%;z-index:20;background:var(--page);border:1px solid var(--line);border-top:2px solid var(--strong);max-height:24rem;overflow:auto;margin:0;padding:0;list-style:none}
+.sugg li{padding:.5rem .7rem;border-bottom:1px solid var(--hair);cursor:pointer}
+.sugg li:hover,.sugg li.on{background:var(--hover)}
+.sugg .h{font-weight:700;color:var(--strong)}
+.sugg .d{font-size:.83rem;color:var(--mut);display:block}
+.sugg .free{color:var(--ink)}
+.sugg .msg{color:var(--mut);cursor:default}
+.terms{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0 0}
+.chip{display:inline-flex;align-items:stretch;border:1px solid var(--line);font-size:.92rem;max-width:100%}
+.chip .lab{padding:.2rem .5rem;overflow-wrap:break-word}
+.chip.mesh{border-color:var(--strong)}
+.chip.mesh .lab{background:var(--meshbg);color:var(--mesh)}
+.chip.free .lab{background:var(--freebg);color:var(--free)}
+.chip .kind{font-size:.72rem;font-weight:700;letter-spacing:.05em;padding:.25rem .4rem;border-right:1px solid var(--line);align-self:center}
+.chip select{border:0;border-left:1px solid var(--line);font-size:.82rem;padding:0 .2rem;background:var(--page)}
+.chip .x{border:0;border-left:1px solid var(--line);background:var(--page);padding:0 .5rem;font-size:1rem;line-height:1}
+.chip .x:hover{background:var(--hover);color:var(--red)}
+.chip.bad{border:2px solid var(--red)}
+.chip.bad .lab{text-decoration:line-through}
+.badmsg{color:var(--red);font-size:.88rem;margin:.5rem 0 0}
+.syn{margin:.6rem 0 0;font-size:.88rem}
+.syn .t{color:var(--mut);margin-right:.3rem}
+.syn button{border:1px dashed var(--line);background:none;padding:.05rem .45rem;margin:.15rem .25rem .15rem 0;font-size:.85rem}
+.syn button:hover{border-style:solid;border-color:var(--hl)}
+.syn button.used{opacity:.4;text-decoration:line-through;cursor:default}
+.blockstr{font-family:Consolas,'Courier New',monospace;font-size:.82rem;color:var(--mut);margin:.6rem 0 0;overflow-wrap:anywhere}
+.block .rm{flex:none}
+.empty{color:var(--mut);font-size:.9rem;margin:.4rem 0 0}
+
+/* Avgränsningar: rutor med bock */
+.filters{border:1px solid var(--line);border-left:3px solid var(--hl);padding:.7rem .9rem;margin:0 0 1rem}
+.filters h3{margin:0 0 .2rem;font-size:1rem;color:var(--strong)}
+.filters .ins{margin:0 0 .6rem;color:var(--mut);font-size:.9rem}
+.tg{display:flex;flex-wrap:wrap;gap:.4rem;margin:.3rem 0 .6rem}
+.tg label{display:inline-flex;align-items:center;gap:.45rem;border:1px solid var(--line);padding:.3rem .65rem;cursor:pointer;user-select:none;font-size:.92rem}
+.tg label:hover{border-color:var(--hl)}
+.tg input{position:absolute;opacity:0;pointer-events:none}
+.tg .box{width:1rem;height:1rem;border:1.5px solid var(--mut);display:inline-grid;place-items:center;font-size:.75rem;line-height:1}
+.tg input:checked+.box{border-color:var(--onhl)}
+.tg input:checked+.box::after{content:'✓';color:var(--onhl);font-weight:700}
+.tg label:has(input:checked){background:var(--hl);border-color:var(--hl);color:var(--onhl)}
+.tg label:has(input:focus-visible){outline:2px solid var(--hl);outline-offset:2px}
+.years{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;font-size:.92rem}
+.years input{width:5.5rem}
+.fgroup{font-size:.82rem;font-weight:700;color:var(--mut);letter-spacing:.04em;text-transform:uppercase;margin-top:.4rem}
+
+/* Resultat */
+.out{border:1px solid var(--strong);padding:.9rem 1rem;background:var(--panel2)}
+.out pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 Consolas,'Courier New',monospace;margin:0 0 .8rem;color:var(--ink)}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.status{font-size:.9rem;color:var(--mut)}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--red)}
+.hits{font-weight:700;color:var(--strong)}
+
+/* Söklogg */
+.tbl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.88rem}
+.tbl th{background:var(--band);color:#fff;text-align:left;padding:.4rem .6rem}
+.tbl td{padding:.4rem .6rem;border-bottom:1px solid var(--hair);vertical-align:top;overflow-wrap:break-word}
+.tbl tr:nth-child(even) td{background:var(--stripe)}
+.tbl td.q{font-family:Consolas,'Courier New',monospace;font-size:.8rem}
+.tbl input{width:100%;font-size:.85rem;padding:.15rem .3rem}
+@media (max-width:620px){
+ .tbl thead{display:none}.tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%!important}
+ .tbl tr{border-top:2px solid var(--strong);padding:.3rem 0}.tbl tr:nth-child(even) td{background:none}
+ .tbl td::before{content:attr(data-l);display:block;font-size:.75rem;font-weight:700;color:var(--mut);font-family:'DM Sans',Arial,sans-serif}
+ h1{font-size:1.55rem}
+}
+@media print{
+ :root,:root[data-theme="dark"]{--page:#fff;--panel:#F1F1F1;--panel2:#fff;--ink:#000;--mut:#444;--line:#bbb;--strong:#4F0433;--band:#4F0433;--meshbg:#EDDBE4;--mesh:#4F0433;--freebg:#F1F1F1;--free:#000}
+ .search,.btn,.syn,.chip select,.chip .x,details.help,.filters .ins{display:none!important}
+}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body><nav id="fysio-nav" aria-label="Var du är"><style>#fysio-nav{box-sizing:border-box;display:flex;align-items:center;height:48px;margin:0;padding:0 max(0px,calc(1rem - (100vw - 100%) / 2));position:relative;z-index:50;background:#4F0433;box-shadow:0 0 0 100vmax #4F0433;clip-path:inset(0 -100vmax);color:#fff;font:600 15px/1.3 'DM Sans',Arial,sans-serif;text-align:left}#fysio-nav ol{list-style:none;display:flex;align-items:center;gap:.55rem;margin:0;padding:0;min-width:0;white-space:nowrap}#fysio-nav li{display:flex;align-items:center;gap:.55rem;margin:0;padding:0;min-width:0}#fysio-nav li+li::before{content:'\203A';color:#EDDBE4;font-weight:400;font-size:18px}#fysio-nav a{color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.4)}#fysio-nav a:hover{color:#fff;border-bottom-color:#FF876F}#fysio-nav a.hem{background:#FF876F;color:#4F0433;border:0;padding:.3rem .75rem;font-weight:700;flex:none}#fysio-nav a.hem:hover{background:#fff;color:#4F0433}#fysio-nav li:not(:first-child){overflow:hidden}#fysio-nav li:not(:first-child)>*{overflow:hidden;text-overflow:ellipsis}#fysio-nav [aria-current]{color:#EDDBE4;font-weight:500}#fysio-nav .tema{margin-left:auto;flex:none;padding:.1rem 0 .05rem;border:0;border-bottom:1px solid rgba(255,255,255,.4);background:none;color:#fff;font:500 14px/1.3 'DM Sans',Arial,sans-serif;cursor:pointer}#fysio-nav .tema:hover{border-bottom-color:#FF876F}#fysio-nav .tema:focus-visible,#fysio-nav a:focus-visible{outline:2px solid #FF876F;outline-offset:3px}body>.theme-btn{margin-top:48px}@media (max-width:480px){#fysio-nav{font-size:14px}#fysio-nav a.hem{padding:.25rem .55rem}#fysio-nav .tema .l{display:none}}@media print{#fysio-nav{display:none}}</style><ol><li><a class="hem" href="../index.html">← Alla verktyg</a></li><li><span aria-current="page">Söksträngsbyggare</span></li></ol><button class="tema" type="button" id="fysio-tema">Mörkt<span class="l"> läge</span></button><script>(function(){var r=document.documentElement,b=document.getElementById('fysio-tema'),M='dark';function dark(){return M==='dark'?r.getAttribute('data-theme')==='dark':r.getAttribute('data-theme')!=='light'}function lbl(){b.innerHTML=dark()?'Ljust<span class="l"> läge</span>':'Mörkt<span class="l"> läge</span>'}b.addEventListener('click',function(){var d=!dark();if(M==='dark'){if(d)r.setAttribute('data-theme','dark');else r.removeAttribute('data-theme')}else{if(d)r.removeAttribute('data-theme');else r.setAttribute('data-theme','light')}try{if(d)localStorage.setItem('fysio-tema','dark');else localStorage.removeItem('fysio-tema')}catch(e){}lbl()});lbl()})();(function(){var a=document.querySelector('#fysio-nav a.hem'),l=location;if(a&&l.hostname==='fysio-ht25.github.io'&&['kurser','lathund','journal','datum','sok'].indexOf(l.pathname.split('/')[1])<0)a.href='https://fysio-ht25.github.io/'})();</script></nav>
+<main>
+<h1>Söksträngsbyggare</h1>
+<p class="lead">MeSH-termer och fritext till en färdig PubMed-sträng. Ett block per begrepp i frågan (t.ex. P, I, O). Termerna inom ett block kopplas med OR, blocken med AND.</p>
+
+<details class="help">
+<summary>Så fungerar det</summary>
+<ul>
+<li><b>MeSH</b> (Medical Subject Headings) är PubMeds ämnesordlista. Indexerare sätter MeSH-termer på varje artikel, så en MeSH-sökning hittar artikeln oavsett vilka ord författarna använt.</li>
+<li><b>Fritext</b> söker i titel och sammanfattning (<code>[tiab]</code>). Den behövs också, eftersom de nyaste artiklarna ännu inte fått några MeSH-termer och vissa begrepp saknar en bra MeSH-term.</li>
+<li><b>Explodera</b> (standard) tar med alla smalare termer under MeSH-termen i trädet. <b>Ej explodera</b> söker bara den exakta termen. <b>Huvudämne</b> kräver att termen är ett av artikelns huvudämnen: färre men mer träffsäkra träffar.</li>
+<li><b>Trunkering:</b> skriv <code>*</code> i slutet av ett fritextord för alla ändelser, t.ex. <code>physiotherap*</code>. Ord med mellanslag sätts inom citattecken automatiskt och söks som fras.</li>
+<li>Skriv på engelska. Söker du hellre på svenska: använd länken <b>Svensk MeSH</b> vid sökrutan och klistra in den engelska termen här.</li>
+<li>Välj en MeSH-term så visas dess synonymer (entry terms). Klicka på dem för att lägga till dem som fritext.</li>
+</ul>
+</details>
+
+<h2>Block</h2>
+<div id="blocks"></div>
+<div class="row"><button class="btn" id="addBlock" type="button">+ Lägg till block</button></div>
+
+<h2>Avgränsningar</h2>
+<div class="filters" id="filters">
+  <h3>Avgränsa sökningen</h3>
+  <p class="ins">Valfritt. Klicka på en ruta för att slå på avgränsningen; den läggs till med AND.</p>
+  <div class="fgroup">Språk</div>
+  <div class="tg">
+    <label><input type="checkbox" data-f="lang" value="english"><span class="box"></span>Engelska</label>
+    <label><input type="checkbox" data-f="lang" value="swedish"><span class="box"></span>Svenska</label>
+  </div>
+  <div class="fgroup">Studietyp</div>
+  <div class="tg">
+    <label><input type="checkbox" data-f="pt" value="systematic review[pt]"><span class="box"></span>Systematisk översikt</label>
+    <label><input type="checkbox" data-f="pt" value="meta-analysis[pt]"><span class="box"></span>Metaanalys</label>
+    <label><input type="checkbox" data-f="pt" value="randomized controlled trial[pt]"><span class="box"></span>RCT</label>
+    <label><input type="checkbox" data-f="pt" value="practice guideline[pt]"><span class="box"></span>Riktlinje</label>
+  </div>
+  <div class="fgroup">Övrigt</div>
+  <div class="tg">
+    <label><input type="checkbox" data-f="hum" value="1"><span class="box"></span>Uteslut djurstudier</label>
+    <label><input type="checkbox" data-f="abs" value="1"><span class="box"></span>Har sammanfattning</label>
+  </div>
+  <div class="fgroup">Publiceringsår</div>
+  <div class="years"><label for="y1">Från</label><input type="text" id="y1" inputmode="numeric" maxlength="4" placeholder="2015"><label for="y2">till</label><input type="text" id="y2" inputmode="numeric" maxlength="4" placeholder="i år"></div>
+</div>
+
+<h2>Söksträng för PubMed</h2>
+<div class="out">
+  <pre id="query" aria-live="polite"></pre>
+  <div class="row">
+    <button class="btn primary" id="copy" type="button">Kopiera</button>
+    <a class="btn" id="open" target="_blank" rel="noopener">Öppna i PubMed ↗</a>
+    <button class="btn" id="count" type="button">Räkna träffar</button>
+    <button class="btn" id="log" type="button">Spara i sökloggen</button>
+    <button class="btn" id="share" type="button">Dela sökningen</button>
+    <span class="status" id="status"></span>
+  </div>
+</div>
+
+<h2>Söklogg</h2>
+<p class="lead">Sparade sökningar med datum och antal träffar, för metodavsnittet. Sparas bara i den här webbläsaren. ”Kopiera som tabell” går att klistra in i Word eller Google Docs.</p>
+<div id="logwrap"></div>
+<div class="row" style="margin-top:.6rem">
+  <button class="btn" id="logCopy" type="button">Kopiera som tabell</button>
+  <button class="btn" id="reset" type="button">Ny sökning (töm blocken)</button>
+</div>
+</main>
+
+<script>
+(function(){
+'use strict';
+var EU='https://eutils.ncbi.nlm.nih.gov/entrez/eutils/', NLM='https://id.nlm.nih.gov/mesh/lookup/';
+var KEY='fysio-soksträng', LOGKEY='fysio-soklogg';
+var DEFAULT=[{name:'P – Population / problem',terms:[]},{name:'I – Intervention / exponering',terms:[]},{name:'O – Utfall',terms:[]}];
+var state=load(KEY)||{blocks:clone(DEFAULT),filters:{}};
+var logRows=load(LOGKEY)||[];
+var lastHits=null;
+var $=function(s,r){return (r||document).querySelector(s)};
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));localStorage.setItem(LOGKEY,JSON.stringify(logRows))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fmt(n){return Number(n).toLocaleString('sv-SE')}
+
+/* ---------- Syntax ---------- */
+function clean(s){return s.replace(/["\[\]]/g,'').replace(/\s+/g,' ').trim()}
+function termStr(t){
+  if(t.type==='mesh'){var tag={exp:'[Mesh]',noexp:'[Mesh:NoExp]',majr:'[Majr]'}[t.mode||'exp'];return '"'+clean(t.label)+'"'+tag}
+  var x=clean(t.label);if(/\s/.test(x))x='"'+x+'"';
+  return x+({tiab:'[tiab]',ti:'[ti]',tw:'[tw]'}[t.field||'tiab']);
+}
+function blockStr(b){var a=b.terms.map(termStr);return a.length>1?'('+a.join(' OR ')+')':(a[0]||'')}
+function filterParts(){
+  var f=state.filters,p=[];
+  if(f.lang&&f.lang.length)p.push(f.lang.length>1?'('+f.lang.map(function(l){return l+'[lang]'}).join(' OR ')+')':f.lang[0]+'[lang]');
+  if(f.pt&&f.pt.length)p.push(f.pt.length>1?'('+f.pt.join(' OR ')+')':f.pt[0]);
+  if(f.y1||f.y2){var a=f.y1||'1800',b=f.y2||String(new Date().getFullYear());p.push('("'+a+'"[dp] : "'+b+'"[dp])')}
+  if(f.abs)p.push('hasabstract');
+  return p;
+}
+function fullQuery(){
+  // Avgränsningar ensamma är ingen sökning: utan termer blir strängen tom
+  var terms=state.blocks.filter(function(b){return b.terms.length}).map(blockStr);
+  if(!terms.length)return '';
+  var parts=terms.concat(filterParts());
+  var q=parts.join('\nAND ');
+  if(state.filters.hum&&q)q='('+q+')\nNOT (animals[mh] NOT humans[mh])';
+  return q;
+}
+
+/* ---------- E-utilities ---------- */
+var queue=Promise.resolve();
+function eu(path){ // max ca 3 anrop/s utan API-nyckel: kör i kö med paus
+  var p=queue.then(function(){return fetch(EU+path).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})});
+  queue=p.catch(function(){}).then(function(){return new Promise(function(r){setTimeout(r,360)})});
+  return p;
+}
+function countHits(q){return eu('esearch.fcgi?db=pubmed&retmode=json&retmax=0&term='+encodeURIComponent(q)).then(function(d){return +d.esearchresult.count})}
+
+function lookup(q){
+  var a=fetch(NLM+'descriptor?match=contains&limit=10&label='+encodeURIComponent(q)).then(function(r){return r.json()}).catch(function(){return[]});
+  var b=eu('esearch.fcgi?db=mesh&retmode=json&retmax=10&term='+encodeURIComponent(q)).then(function(d){return d.esearchresult.idlist}).catch(function(){return[]});
+  return Promise.all([a,b]).then(function(r){
+    var ql=q.toLowerCase(),fromNlm=r[0].slice().sort(function(x,y){
+      var xs=x.label.toLowerCase().indexOf(ql)===0?0:1,ys=y.label.toLowerCase().indexOf(ql)===0?0:1;return xs-ys||x.label.length-y.label.length});
+    var ids=[];
+    fromNlm.forEach(function(d){var m=d.resource.match(/D(\d+)$/);if(m)ids.push('68'+m[1])});
+    r[1].forEach(function(i){if(ids.indexOf(i)<0)ids.push(i)});
+    ids=ids.slice(0,14);
+    if(!ids.length)return[];
+    return eu('esummary.fcgi?db=mesh&retmode=json&id='+ids.join(',')).then(function(d){
+      var res=d.result||{};
+      return ids.map(function(i){return res[i]}).filter(function(x){return x&&x.ds_recordtype==='descriptor'&&x.ds_meshterms&&x.ds_meshterms.length}).map(function(x){
+        var t=x.ds_meshterms,tree=(x.ds_idxlinks||[]).map(function(l){return l.treenum}).filter(Boolean);
+        var kids=0;(x.ds_idxlinks||[]).forEach(function(l){kids+=(l.children||[]).length});
+        return{label:t[0],ui:x.ds_meshui,scope:x.ds_scopenote||'',entry:t.slice(1),tree:tree,kids:kids,year:x.ds_yearintroduced};
+      });
+    });
+  });
+}
+function synonyms(entry,label){
+  // Bara naturliga former (utan inverterad kommaform), utan dubbletter och utan själva rubriken
+  // och utan pluralformer när singularen finns (Low Back Pains när Low Back Pain finns)
+  // och utan MeSH:s förklaringar inom parentes ("Physiotherapy (Techniques)" -> "Physiotherapy"),
+  // som inte finns i PubMeds frasindex.
+  function base(e){return e.replace(/\s*\([^)]*\)/g,'').replace(/\s+/g,' ').trim()}
+  function sing(k){return [k.replace(/ies$/,'y'),k.replace(/es$/,''),k.replace(/s$/,'')].filter(function(x){return x!==k})}
+  var all={},seen={},out=[];[label].concat(entry).forEach(function(e){all[base(e).toLowerCase()]=1});seen[label.toLowerCase()]=1;
+  entry.forEach(function(e){if(e.indexOf(',')>=0)return;e=base(e);var k=e.toLowerCase();if(!k||seen[k])return;
+    if(sing(k).some(function(s){return all[s]}))return;seen[k]=1;out.push(e)});
+  return out.slice(0,24);
+}
+
+/* ---------- Ritning ---------- */
+function render(){
+  var host=$('#blocks');host.innerHTML='';
+  state.blocks.forEach(function(b,bi){
+    if(bi>0){var and=document.createElement('div');and.className='and';and.textContent='AND';host.appendChild(and)}
+    var el=document.createElement('section');el.className='block';
+    el.innerHTML='<div class="block-head"><input class="name" type="text" aria-label="Blockets namn" value="'+esc(b.name)+'"><span class="count" data-c="'+bi+'"></span>'+
+      (state.blocks.length>1?'<button class="btn small rm" type="button" title="Ta bort blocket">Ta bort block</button>':'')+'</div>'+
+      '<div class="search"><label class="sr" for="s'+bi+'">Sök MeSH-term eller skriv fritext</label>'+
+      '<input type="text" id="s'+bi+'" autocomplete="off" placeholder="Sök MeSH-term (engelska), t.ex. low back pain">'+
+      '<button class="btn" type="button" data-a="free">+ Som fritext</button>'+
+      '<a class="btn" data-a="sv" target="_blank" rel="noopener" href="https://mesh.kib.ki.se/">Svensk MeSH ↗</a>'+
+      '<ul class="sugg" hidden></ul></div>'+
+      '<div class="terms"></div><div class="syns"></div><div class="blockstr"></div>';
+    host.appendChild(el);
+    var name=$('.name',el);name.addEventListener('input',function(){b.name=name.value;save()});
+    var rm=$('.rm',el);if(rm)rm.addEventListener('click',function(){
+      if(b.terms.length&&!confirm('Ta bort blocket "'+b.name+'" med '+b.terms.length+' termer?'))return;
+      state.blocks.splice(bi,1);changed(true)});
+    wireSearch(el,b);
+    drawTerms(el,b);
+  });
+  drawFilters();drawQuery();drawLog();markBad();
+}
+function drawTerms(el,b){
+  var host=$('.terms',el);host.innerHTML='';
+  if(!b.terms.length)host.innerHTML='<p class="empty">Inga termer än.</p>';
+  b.terms.forEach(function(t,ti){
+    var c=document.createElement('span');c.className='chip '+t.type;
+    var sel=t.type==='mesh'
+      ?'<select aria-label="Sökläge för '+esc(t.label)+'"><option value="exp">Explodera</option><option value="noexp">Ej explodera</option><option value="majr">Huvudämne</option></select>'
+      :'<select aria-label="Fält för '+esc(t.label)+'"><option value="tiab">Titel/abstract</option><option value="ti">Bara titel</option><option value="tw">Textord</option></select>';
+    c.innerHTML='<span class="kind">'+(t.type==='mesh'?'MeSH':'FRI')+'</span><span class="lab" title="'+esc(termStr(t))+'">'+esc(t.label)+'</span>'+sel+'<button class="x" type="button" aria-label="Ta bort '+esc(t.label)+'">×</button>';
+    var s=$('select',c);s.value=t.type==='mesh'?(t.mode||'exp'):(t.field||'tiab');
+    s.addEventListener('change',function(){if(t.type==='mesh')t.mode=s.value;else t.field=s.value;changed()});
+    $('.x',c).addEventListener('click',function(){b.terms.splice(ti,1);changed(true)});
+    host.appendChild(c);
+  });
+  // Synonymer från de MeSH-termer som finns i blocket
+  var sh=$('.syns',el);sh.innerHTML='';
+  var used={};b.terms.forEach(function(t){if(t.type==='free')used[t.label.toLowerCase()]=1});
+  b.terms.forEach(function(t){
+    if(t.type!=='mesh'||!t.syn||!t.syn.length)return;
+    var d=document.createElement('div');d.className='syn';
+    d.innerHTML='<span class="t">Synonymer till <b>'+esc(t.label)+'</b> – lägg till som fritext:</span>';
+    synonyms(t.syn,t.label).forEach(function(w){
+      var bt=document.createElement('button');bt.type='button';bt.textContent=w;
+      if(used[w.toLowerCase()]){bt.className='used';bt.disabled=true}
+      bt.addEventListener('click',function(){addTerm(b,{type:'free',label:w,field:'tiab'})});
+      d.appendChild(bt);
+    });
+    sh.appendChild(d);
+  });
+  $('.blockstr',el).textContent=blockStr(b);
+}
+function addTerm(b,t){
+  var dup=b.terms.some(function(x){return x.type===t.type&&x.label.toLowerCase()===t.label.toLowerCase()});
+  if(!dup)b.terms.push(t);
+  changed(true);
+}
+/* Fraser som inte finns i PubMeds frasindex ignoreras tyst av PubMed: kontrollera och markera dem */
+var phraseTimer,badPhrases={};
+function checkPhrases(){
+  clearTimeout(phraseTimer);
+  phraseTimer=setTimeout(function(){
+    var list=[];state.blocks.forEach(function(b){b.terms.forEach(function(t){if(t.type==='free'&&/\s/.test(clean(t.label)))list.push(termStr(t))})});
+    if(!list.length){badPhrases={};markBad();return}
+    eu('esearch.fcgi?db=pubmed&retmode=json&retmax=0&term='+encodeURIComponent(list.join(' OR '))).then(function(d){
+      var w=(d.esearchresult.warninglist||{}).quotedphrasesnotfound||[];badPhrases={};
+      w.forEach(function(x){badPhrases[x.toLowerCase()]=1});markBad();
+    }).catch(function(){});
+  },700);
+}
+function markBad(){
+  document.querySelectorAll('.block').forEach(function(el,i){
+    var b=state.blocks[i];if(!b)return;var bad=[];
+    el.querySelectorAll('.chip').forEach(function(c,ti){var t=b.terms[ti];
+      var on=!!(t&&t.type==='free'&&badPhrases[termStr(t).toLowerCase()]);c.classList.toggle('bad',on);if(on)bad.push(t.label)});
+    var m=$('.badmsg',el);if(m)m.remove();
+    if(bad.length){m=document.createElement('p');m.className='badmsg';
+      m.textContent='Finns inte som fras i PubMed och ignoreras där: '+bad.join(', ')+'. Ta bort, eller pröva ett kortare ord med trunkering (t.ex. physiotherap*).';
+      $('.terms',el).after(m)}
+  });
+}
+function changed(redraw){lastHits=null;save();checkPhrases();if(redraw)render();else{document.querySelectorAll('.block').forEach(function(el,i){$('.blockstr',el).textContent=blockStr(state.blocks[i])});drawQuery()}}
+
+function wireSearch(el,b){
+  var inp=$('input[id]',el),list=$('.sugg',el),sv=$('[data-a=sv]',el),timer,seq=0,items=[],act=-1,busy=false,timerOn=false;
+  function close(){list.hidden=true;act=-1}
+  function addFree(){var v=inp.value.trim();if(!v)return;addTerm(b,{type:'free',label:v,field:'tiab'})}
+  function pick(i){var m=items[i];if(!m||m.msg)return;
+    if(m.free){addFree();return}
+    addTerm(b,{type:'mesh',label:m.label,ui:m.ui,mode:'exp',syn:synonyms(m.entry,m.label)})}
+  function show(){
+    list.innerHTML='';
+    items.forEach(function(m,i){
+      var li=document.createElement('li');if(i===act)li.className='on';
+      if(m.msg){li.className='msg';li.textContent=m.msg}
+      else if(m.free){li.innerHTML='<span class="free">Lägg till <b>'+esc(m.label)+'</b> som fritext</span>'}
+      else{
+        var sc=m.scope.length>220?m.scope.slice(0,220)+'…':m.scope;
+        li.innerHTML='<span class="h">'+esc(m.label)+'</span>'+(m.kids?' <span class="d" style="display:inline">· '+m.kids+' smalare termer</span>':'')+
+          (sc?'<span class="d">'+esc(sc)+'</span>':'')+'<span class="d">'+esc(m.ui)+(m.tree.length?' · träd '+esc(m.tree.join(', ')):'')+'</span>';
+      }
+      if(!m.msg)li.addEventListener('mousedown',function(e){e.preventDefault();pick(i)});
+      list.appendChild(li);
+    });
+    list.hidden=!items.length;
+  }
+  inp.addEventListener('input',function(){
+    var q=inp.value.trim();
+    sv.href='https://mesh.kib.ki.se/Mesh/search/?searchterm='+encodeURIComponent(q);
+    clearTimeout(timer);timerOn=false;
+    if(q.length<3){close();return}
+    timerOn=true;timer=setTimeout(function(){timerOn=false;
+      var my=++seq;busy=true;items=[{msg:'Söker i MeSH …'}];show();
+      lookup(q).then(function(r){
+        if(my!==seq)return;busy=false;
+        items=r.concat([{free:true,label:q}]);
+        if(!r.length)items.unshift({msg:'Ingen MeSH-term hittades. Pröva ett annat ord eller lägg till som fritext.'});
+        act=-1;show();
+      }).catch(function(){if(my!==seq)return;busy=false;items=[{msg:'Kunde inte nå MeSH just nu. Fritext fungerar ändå.'},{free:true,label:q}];show()});
+    },400);
+  });
+  inp.addEventListener('keydown',function(e){
+    var n=items.length;
+    if(e.key==='ArrowDown'&&n){e.preventDefault();do{act=(act+1)%n}while(items[act].msg&&n>1);show()}
+    else if(e.key==='ArrowUp'&&n){e.preventDefault();do{act=(act-1+n)%n}while(items[act].msg&&n>1);show()}
+    else if(e.key==='Enter'){e.preventDefault();
+      // Enter: vald rad, annars första MeSH-förslaget, annars fritext. Medan sökningen pågår: inget.
+      var first=items.findIndex(function(m){return !m.msg&&!m.free});
+      if(act>=0&&!list.hidden)pick(act);else if(!list.hidden&&first>=0)pick(first);else if(!busy&&!timerOn)addFree()}
+    else if(e.key==='Escape')close();
+  });
+  inp.addEventListener('blur',function(){setTimeout(close,150)});
+  $('[data-a=free]',el).addEventListener('click',addFree);
+}
+
+function drawFilters(){
+  var f=state.filters;
+  document.querySelectorAll('#filters input[type=checkbox]').forEach(function(c){
+    var k=c.dataset.f;c.checked=(k==='lang'||k==='pt')?!!(f[k]&&f[k].indexOf(c.value)>=0):!!f[k];
+  });
+  $('#y1').value=f.y1||'';$('#y2').value=f.y2||'';
+}
+document.querySelectorAll('#filters input[type=checkbox]').forEach(function(c){
+  c.addEventListener('change',function(){
+    var f=state.filters,k=c.dataset.f;
+    if(k==='lang'||k==='pt'){f[k]=f[k]||[];var i=f[k].indexOf(c.value);if(c.checked&&i<0)f[k].push(c.value);if(!c.checked&&i>=0)f[k].splice(i,1)}
+    else f[k]=c.checked;
+    changed();
+  });
+});
+['y1','y2'].forEach(function(id){$('#'+id).addEventListener('input',function(){
+  var v=this.value.trim();state.filters[id]=/^\d{4}$/.test(v)?v:'';changed()})});
+
+function drawQuery(){
+  var q=fullQuery();
+  $('#query').textContent=q||(filterParts().length||state.filters.hum?'Avgränsningarna läggs till när det finns termer i ett block.':'Lägg till termer i ett block så byggs strängen här.');
+  $('#open').href='https://pubmed.ncbi.nlm.nih.gov/?term='+encodeURIComponent(q.replace(/\n/g,' '));
+  var st=$('#status');st.className='status';st.textContent='';
+  document.querySelectorAll('[data-c]').forEach(function(s){s.textContent=''});
+}
+
+/* ---------- Knappar ---------- */
+$('#addBlock').addEventListener('click',function(){state.blocks.push({name:'Nytt block',terms:[]});changed(true);
+  var all=document.querySelectorAll('.block .name');all[all.length-1].select()});
+$('#copy').addEventListener('click',function(){
+  var q=fullQuery();if(!q)return;
+  copyText(q.replace(/\n/g,' '),function(ok){status(ok?'Kopierat.':'Kunde inte kopiera; markera strängen och kopiera själv.',ok?'ok':'err')});
+});
+$('#count').addEventListener('click',function(){
+  var q=fullQuery();if(!q)return;
+  status('Räknar …');
+  var blocks=state.blocks.map(function(b,i){return{b:b,i:i}}).filter(function(x){return x.b.terms.length});
+  var jobs=blocks.map(function(x){return countHits(blockStr(x.b)).then(function(n){var s=$('[data-c="'+x.i+'"]');if(s)s.innerHTML='<span class="hits">'+fmt(n)+'</span> träffar';x.n=n})});
+  jobs.push(countHits(q.replace(/\n/g,' ')).then(function(n){lastHits={total:n,blocks:blocks.map(function(x){return x.n})}}));
+  Promise.all(jobs).then(function(){
+    lastHits.blocks=blocks.map(function(x){return x.n});
+    status('Hela sökningen: '+fmt(lastHits.total)+' träffar i PubMed','ok');
+  }).catch(function(e){status('Kunde inte räkna träffar ('+e.message+'). Pröva igen om en stund.','err')});
+});
+$('#log').addEventListener('click',function(){
+  var q=fullQuery();if(!q)return;
+  var d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  var lines=state.blocks.filter(function(b){return b.terms.length}).map(function(b){return{name:b.name,q:blockStr(b)}});
+  logRows.unshift({date:day,db:'PubMed',q:q.replace(/\n/g,' '),lines:lines,hits:lastHits?lastHits.total:'',filters:filterParts().length||state.filters.hum?describeFilters():'',note:''});
+  save();drawLog();status(lastHits?'Sparad i sökloggen.':'Sparad. Tryck ”Räkna träffar” före sparning för att få med antalet.','ok');
+});
+function describeFilters(){
+  var f=state.filters,p=[];
+  if(f.lang&&f.lang.length)p.push('Språk: '+f.lang.map(function(l){return l==='english'?'engelska':'svenska'}).join(', '));
+  if(f.pt&&f.pt.length)p.push('Studietyp: '+f.pt.map(function(x){return x.replace('[pt]','')}).join(', '));
+  if(f.y1||f.y2)p.push('År: '+(f.y1||'–')+'–'+(f.y2||'i dag'));
+  if(f.abs)p.push('Har sammanfattning');
+  if(f.hum)p.push('Djurstudier uteslutna');
+  return p.join('; ');
+}
+$('#reset').addEventListener('click',function(){
+  if(!confirm('Tömma alla block och avgränsningar? Sökloggen ligger kvar.'))return;
+  state={blocks:clone(DEFAULT),filters:{}};changed(true);
+});
+function status(t,c){var s=$('#status');s.textContent=t;s.className='status'+(c?' '+c:'')}
+function copyText(t,cb){
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(function(){cb(true)},function(){cb(fallback(t))});
+  else cb(fallback(t));
+}
+function fallback(t){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();
+  var ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}
+
+/* ---------- Dela: hela sökningen i länkens #-del (skickas aldrig till servern) ---------- */
+function b64e(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return decodeURIComponent(escape(atob(s)))}
+function shareUrl(){
+  var d={b:state.blocks.map(function(b){return[b.name,b.terms.map(function(t){return t.type==='mesh'?['m',t.label,t.mode||'exp']:['f',t.label,t.field||'tiab']})]}),f:state.filters};
+  return location.href.split('#')[0]+'#s='+b64e(JSON.stringify(d));
+}
+function loadShared(){
+  var m=location.hash.match(/^#s=([\w-]+)/);if(!m)return;
+  try{
+    var d=JSON.parse(b64d(m[1]));
+    var has=state.blocks.some(function(b){return b.terms.length});
+    if(!has||confirm('Öppna den delade sökningen? Dina nuvarande block ersätts (sökloggen ligger kvar).')){
+      state={blocks:d.b.map(function(b){return{name:String(b[0]),terms:b[1].map(function(t){
+        return t[0]==='m'?{type:'mesh',label:String(t[1]),mode:t[2]}:{type:'free',label:String(t[1]),field:t[2]}})}}),filters:d.f||{}};
+      save();
+    }
+  }catch(e){alert('Länken till den delade sökningen gick inte att läsa.')}
+  history.replaceState(null,'',location.href.split('#')[0]);
+}
+$('#share').addEventListener('click',function(){
+  if(!fullQuery())return;
+  copyText(shareUrl(),function(ok){status(ok?'Länk kopierad. Den öppnar samma block och avgränsningar.':'Kunde inte kopiera länken.',ok?'ok':'err')});
+});
+
+/* ---------- Söklogg ---------- */
+function drawLog(){
+  var w=$('#logwrap');
+  if(!logRows.length){w.innerHTML='<p class="empty">Inga sparade sökningar än.</p>';return}
+  var h='<table class="tbl"><colgroup><col style="width:7rem"><col style="width:5rem"><col><col style="width:6rem"><col style="width:9rem"><col style="width:2.5rem"></colgroup>'+
+    '<thead><tr><th>Datum</th><th>Databas</th><th>Sökning</th><th>Träffar</th><th>Kommentar</th><th><span class="sr">Ta bort</span></th></tr></thead><tbody>';
+  logRows.forEach(function(r,i){
+    h+='<tr><td data-l="Datum">'+esc(r.date)+'</td><td data-l="Databas">'+esc(r.db)+'</td><td class="q" data-l="Sökning">'+esc(r.q)+
+      (r.filters?'<br><span style="font-family:DM Sans,Arial,sans-serif;color:var(--mut)">'+esc(r.filters)+'</span>':'')+'</td>'+
+      '<td data-l="Träffar">'+(r.hits===''?'–':fmt(r.hits))+'</td>'+
+      '<td data-l="Kommentar"><input type="text" data-i="'+i+'" value="'+esc(r.note||'')+'" placeholder="t.ex. lästa titlar"></td>'+
+      '<td><button class="btn small" type="button" data-del="'+i+'" aria-label="Ta bort raden">×</button></td></tr>';
+  });
+  w.innerHTML=h+'</tbody></table>';
+  w.querySelectorAll('input[data-i]').forEach(function(inp){inp.addEventListener('input',function(){logRows[+inp.dataset.i].note=inp.value;save()})});
+  w.querySelectorAll('[data-del]').forEach(function(b){b.addEventListener('click',function(){
+    if(!confirm('Ta bort raden från sökloggen?'))return;logRows.splice(+b.dataset.del,1);save();drawLog()})});
+}
+$('#logCopy').addEventListener('click',function(){
+  if(!logRows.length)return;
+  var hd=['Datum','Databas','Sökning','Avgränsningar','Träffar','Kommentar'];
+  var rows=logRows.map(function(r){return[r.date,r.db,r.q,r.filters||'',r.hits===''?'':String(r.hits),r.note||'']});
+  var tsv=[hd].concat(rows).map(function(r){return r.map(function(c){return String(c).replace(/[\t\n]/g,' ')}).join('\t')}).join('\n');
+  var html='<table border="1"><tr>'+hd.map(function(c){return'<th>'+esc(c)+'</th>'}).join('')+'</tr>'+rows.map(function(r){return'<tr>'+r.map(function(c){return'<td>'+esc(c)+'</td>'}).join('')+'</tr>'}).join('')+'</table>';
+  var done=function(ok){status(ok?'Sökloggen kopierad som tabell.':'Kunde inte kopiera.',ok?'ok':'err')};
+  if(window.ClipboardItem&&navigator.clipboard&&window.isSecureContext){
+    navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([tsv],{type:'text/plain'})})]).then(function(){done(true)},function(){copyText(tsv,done)});
+  }else copyText(tsv,done);
+});
+
+loadShared();
+render();
+checkPhrases();
+})();
+</script>
+</body>
+</html>

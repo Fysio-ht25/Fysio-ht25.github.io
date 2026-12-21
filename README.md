@@ -31,6 +31,7 @@ Första gången: `git remote add origin https://github.com/fysio-ht25/fysio-ht25
 | `lathund/LICENSE.txt` | `Fysioterapi\lathund\LICENSE` | – |
 | `journal/index.html` | `Fysioterapi\Slutenvård\Journal\Journallexikon.html` (byt namn) | `py -X utf8 build.py` i `Journal\` |
 | `datum/index.html`, `datum/datum.js` | `Datum\ut\datum\` (båda filerna) | `py -X utf8 build.py` i `Datum\` |
+| `sok/index.html` | `Resources\Söksträng\ut\index.html` | `py -X utf8 build.py` i `Söksträng\` |
 | `kurser/1fy026/*.html` | `Fysioterapi\Fysioterapi 3\Interaktiva\*.html` | `py -X utf8 build.py` i `Interaktiva\` |
 | `kurser/1fy027/*.html`, `*.ics` | `Fysioterapi\Slutenvård\Interaktiva\site\` (allt) | `py -X utf8 build.py` i `Interaktiva\bygg\` |
 | `kurser/1fy030/*.html` | `Medicin\Medicinska ämnen 1\Revision guides\Interaktiva\webb\*.html` | `py -X utf8 build.py` i `Interaktiva\källa\` |
