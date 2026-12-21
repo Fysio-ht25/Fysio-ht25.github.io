@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent                      # D:\Fysio
+ROOT = HERE.parents[1]                  # D:\Fysio
 DOCS = HERE / "docs"
 MARKER = DOCS / ".genererad"
 

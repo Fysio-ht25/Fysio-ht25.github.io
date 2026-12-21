@@ -17,26 +17,26 @@ import sys
 from datetime import date
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent          # D:\Fysio\Webbplats
-ROOT = HERE.parent                              # D:\Fysio
+HERE = Path(__file__).resolve().parent          # D:\Fysio\Resources\Webbplats
+ROOT = HERE.parents[1]                          # D:\Fysio
 DOCS = HERE / "docs"
-DATUM = ROOT / "Datum"
+DATUM = ROOT / "Resources" / "Datum"
 
 # (källmapp under D:\Fysio, filmönster, mål i docs/, nytt namn eller None)
 KARTA = [
     ("Fysioterapi/lathund", "index.html", "lathund", None),
     ("Fysioterapi/lathund", "LICENSE", "lathund", "LICENSE.txt"),
     ("Fysioterapi/Slutenvård/Journal", "Journallexikon.html", "journal", "index.html"),
-    ("Datum/ut/datum", "index.html", "datum", None),
-    ("Datum/ut/datum", "datum.js", "datum", None),
+    ("Resources/Datum/ut/datum", "index.html", "datum", None),
+    ("Resources/Datum/ut/datum", "datum.js", "datum", None),
     ("Fysioterapi/Fysioterapi 3/Interaktiva", "index.html", "kurser/1fy026", None),
     ("Fysioterapi/Fysioterapi 3/Interaktiva", "datum.html", "kurser/1fy026", None),
     ("Fysioterapi/Fysioterapi 3/Interaktiva", "modul[1-6].html", "kurser/1fy026", None),
     ("Fysioterapi/Slutenvård/Interaktiva/site", "*.html", "kurser/1fy027", None),
     ("Fysioterapi/Slutenvård/Interaktiva/site", "*.ics", "kurser/1fy027", None),
     ("Medicin/Medicinska ämnen 1/Revision guides/Interaktiva/webb", "*.html", "kurser/1fy030", None),
-    ("Webbplats/assets", "start.css", "assets", None),
-    ("Webbplats/assets/fonts", "*.woff2", "assets/fonts", None),
+    ("Resources/Webbplats/assets", "start.css", "assets", None),
+    ("Resources/Webbplats/assets/fonts", "*.woff2", "assets/fonts", None),
 ]
 # Får aldrig publiceras, även om en fil med namnet dyker upp i en källmapp.
 # Övningstentan innehåller riktiga tentafrågor (användaren, 2026-12-21).
@@ -52,7 +52,7 @@ BYGG = [
     ("Fysioterapi/Fysioterapi 3/Interaktiva", ["build.py"]),
     ("Fysioterapi/Slutenvård/Interaktiva/bygg", ["build.py"]),
     ("Medicin/Medicinska ämnen 1/Revision guides/Interaktiva/källa", ["build.py"]),
-    ("Datum", ["build.py"]),
+    ("Resources/Datum", ["build.py"]),
 ]
 
 
@@ -95,7 +95,7 @@ def bygg():
     for mapp, cmd in BYGG:
         print(f"Bygger {mapp} …")
         r = subprocess.run([sys.executable, "-X", "utf8", *cmd], cwd=ROOT / mapp)
-        if r.returncode and mapp == "Datum":  # utan nät: använd senast hämtade TimeEdit
+        if r.returncode and mapp == "Resources/Datum":  # utan nät: använd senast hämtade TimeEdit
             print("  TimeEdit gick inte att hämta; bygger med senast hämtade.")
             r = subprocess.run([sys.executable, "-X", "utf8", *cmd, "--offline"], cwd=ROOT / mapp)
         if r.returncode:

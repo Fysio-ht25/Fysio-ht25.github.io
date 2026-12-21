@@ -21,7 +21,7 @@ Argumentet mode säger hur verktygets CSS växlar tema:
 
 Importeras från byggskripten med:
 
-    sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "Webbplats").is_dir()) / "Webbplats"))
+    sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "Resources" / "Webbplats").is_dir()) / "Resources" / "Webbplats"))
 """
 import html as _html
 import re

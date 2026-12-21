@@ -53,7 +53,7 @@ Kopiera bara de filer som står här. Kursmapparna innehåller annat som inte sk
 
 Ett verktyg för hela webbplatsen (`docs/datum/`) med kommande examinationer, inlämningar,
 obligatoriska moment, registreringar och kursstarter i alla pågående och kommande kurser.
-Härnäst på startsidan visar de tre närmaste. Byggs i `D:\Fysio\Datum\`; detaljer i `Datum\README.md`.
+Härnäst på startsidan visar de tre närmaste. Byggs i `D:\Fysio\Resources\Datum\`; detaljer i `Datum\README.md`.
 
 - **Källor, i rangordning:** kursens egen datumlista eller Canvas-kalender (kontrollerad) och Ladok
   (studieperiod, registrering) går före TimeEdit. Datum som bara finns i TimeEdit märks *Preliminärt*.
