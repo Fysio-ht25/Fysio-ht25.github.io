@@ -1,4 +1,4 @@
-# Fysio HT25 – studieverktyg
+# Fysioplugg – interaktiva studieverktyg, Fysio HT25
 
 En sammanhållen webbplats för alla interaktiva verktyg: lathund, journallexikon och kursverktygen.
 Webbplatsen är innehållet i mappen `docs/`. Publiceras på https://fysio-ht25.github.io/
