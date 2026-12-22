@@ -43,6 +43,8 @@ Kopiera bara de filer som står här. Kursmapparna innehåller annat som inte sk
 - **Brödsmulebandet** överst (← Alla verktyg › kurs › sida) skrivs in av varje verktygs eget
   byggskript via `brodsmulor.py` i den här mappen. Ändras bandet där, får alla verktyg det vid
   nästa bygge. Länken ”← Alla verktyg” är relativ och fungerar lokalt och på webbplatsen.
+  Färgen går över hela fönstret, men länken och temaknappen linjerar med sidans innehåll (`--bandw` och
+  `--bandg` i verktygets CSS, se `brodsmulor.py`).
 - **Ett tema för hela webbplatsen.** Ljust som standard; knappen i bandet växlar till mörkt och valet
   följer med till alla sidor (sparas i webbläsaren som `fysio-tema`). Verktygen har inga egna temaknappar.
 - **Inga egna Start-länkar** i verktygen; bandet är navigeringen uppåt.

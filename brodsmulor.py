@@ -19,6 +19,11 @@ Argumentet mode säger hur verktygets CSS växlar tema:
     mode="dark"  -> mörkt via data-theme="dark", ljust utan attribut (lathund, journal, slutenvård, startsidan)
     mode="light" -> ljust via data-theme="light", mörkt utan attribut (Fysioterapi 3, Med 1)
 
+Bredd: bandets färg går alltid över hela fönstret, men länken och temaknappen linjerar med innehållet.
+Är <body> lika bred som innehållet sker det av sig själv. Är <body> i full bredd (lathund, journal,
+slutenvård, Med 1-quiz) anger verktygets CSS på html: --bandw = innehållets yttre bredd inklusive
+sidmarginal, --bandg = sidmarginalen.
+
 Importeras från byggskripten med:
 
     sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "Resources" / "Webbplats").is_dir()) / "Resources" / "Webbplats"))
@@ -32,7 +37,7 @@ HEIGHT = 48  # px; temaknappar som ligger absolut i <body> flyttas ned lika myck
 
 CSS = (
     f"#fysio-nav{{box-sizing:border-box;display:flex;align-items:center;height:{HEIGHT}px;margin:0;"
-    "padding:0 max(0px,calc(1rem - (100vw - 100%) / 2));position:relative;z-index:50;"
+    "padding:0 calc(max(0px,(100% - var(--bandw,100vw)) / 2) + var(--bandg,max(0px,1rem - (100vw - 100%) / 2)));position:relative;z-index:50;"
     "background:#4F0433;box-shadow:0 0 0 100vmax #4F0433;clip-path:inset(0 -100vmax);"
     "color:#fff;font:600 15px/1.3 'DM Sans',Arial,sans-serif;text-align:left}"
     "#fysio-nav ol{list-style:none;display:flex;align-items:center;gap:.55rem;margin:0;padding:0;min-width:0;white-space:nowrap}"
@@ -42,6 +47,7 @@ CSS = (
     "#fysio-nav a:hover{color:#fff;border-bottom-color:#FF876F}"
     "#fysio-nav a.hem{background:#FF876F;color:#4F0433;border:0;padding:.3rem .75rem;font-weight:700;flex:none}"
     "#fysio-nav a.hem:hover{background:#fff;color:#4F0433}"
+    "#fysio-nav li:first-child{flex:none}"
     "#fysio-nav li:not(:first-child){overflow:hidden}"
     "#fysio-nav li:not(:first-child)>*{overflow:hidden;text-overflow:ellipsis}"
     "#fysio-nav [aria-current]{color:#EDDBE4;font-weight:500}"
