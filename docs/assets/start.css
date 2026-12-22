@@ -36,6 +36,9 @@ h3{font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
 .boxes{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;margin-top:1.2rem}
 .boxes li{position:relative;display:flex;flex-direction:column;background:var(--box);border-top:4px solid var(--band);padding:1.2rem 1.3rem 1.3rem;min-height:11rem}
 .boxes li:hover{background:var(--box-hover)}
+/* pilen visar att rutan går att klicka på (användaren, 2026-12-22) */
+.boxes li::after{content:"→";content:"→" / "";pointer-events:none;margin-top:auto;padding-top:.7rem;font-size:26px;line-height:1;font-weight:700;color:var(--hl);transition:transform .15s}
+.boxes li:hover::after,.boxes li:focus-within::after{transform:translateX(6px)}
 .boxes .main{text-decoration:none;color:var(--strong)}
 .boxes .main::after{content:"";position:absolute;inset:0}
 .boxes .t{font-size:24px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
