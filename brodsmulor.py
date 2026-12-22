@@ -7,7 +7,7 @@ så att färdiga HTML-filer kan kopieras in i webbplatsen för hand utan efterbe
     html = brodsmulor.inject(html, "Fysioterapi 3", "M1 Stress")   # undersida
     html = brodsmulor.inject(html, "Fysioterapi 3")                # verktygets startsida
 
-"← Alla verktyg" är en relativ länk till startsidan (depth = hur många mappar ned sidan ligger på
+"← Hem" är en relativ länk till startsidan (depth = hur många mappar ned sidan ligger på
 webbplatsen: 1 för lathund/, journal/, datum/; 2 för kurser/<kod>/). Den fungerar därför både
 lokalt och på webbplatsen. Ligger samma fil i ett av de gamla fristående repona (t.ex.
 fysio-ht25.github.io/fysio-lathund/) byter ett litet skript länken till webbplatsens fulla adress.
@@ -93,7 +93,7 @@ def nav(tool, page=None, tool_href="index.html", mode="dark", home=False, depth=
     if home:
         items = [f'<li><span aria-current="page">{esc(tool)}</span></li>']
     else:
-        items = [f'<li><a class="hem" href="{"../" * depth}index.html">← Alla verktyg</a></li>']
+        items = [f'<li><a class="hem" href="{"../" * depth}index.html">← Hem</a></li>']
         if page is None:
             items.append(f'<li><span aria-current="page">{esc(tool)}</span></li>')
         else:
