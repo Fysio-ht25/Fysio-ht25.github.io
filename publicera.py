@@ -8,7 +8,6 @@
 Kopierar bara filerna i KARTA nedan (samma som mappkartan i README.md). Stoppar innan något
 committas om docs/ innehåller en fil som inte står i kartan, eller om något privat hittas:
 TimeEdit-länken, lärarnamn ur TimeEdit, Journalmeningar, Med 1-övningstentan eller egen registreringsstatus.
-Lathundens EPUB byggs aldrig här.
 """
 import re
 import shutil
@@ -35,11 +34,15 @@ KARTA = [
     ("Fysioterapi/Slutenvård/Interaktiva/site", "*.html", "kurser/1fy027", None),
     ("Fysioterapi/Slutenvård/Interaktiva/site", "*.ics", "kurser/1fy027", None),
     ("Medicin/Medicinska ämnen 1/Revision guides/Interaktiva/webb", "*.html", "kurser/1fy030", None),
-    # Avpublicerad 2026-12-21 (användaren): ska till en framtida sida med miniverktyg.
+    # Söksträngsbyggaren (MeSH) sparas till forskningskurserna och publiceras inte ännu. Se README.md.
     # ("Resources/Söksträng/ut", "index.html", "sok", None),
     ("Resources/Webbplats/assets", "start.css", "assets", None),
     ("Resources/Webbplats/assets/fonts", "*.woff2", "assets/fonts", None),
 ]
+# Mappar i docs/ som får ligga kvar lokalt men aldrig committas eller laddas upp.
+# mini: Miniverktyg är nedlagt (användaren, 2026-12-22). Raden kan tas bort när docs/mini/ är raderad.
+PAUSADE = ("mini",)
+
 # Får aldrig publiceras, även om en fil med namnet dyker upp i en källmapp.
 # Övningstentan innehåller riktiga tentafrågor (användaren, 2026-12-21).
 ALDRIG = {"med1-ovningstenta.html", "Meningar.html"}
@@ -47,7 +50,7 @@ ALDRIG = {"med1-ovningstenta.html", "Meningar.html"}
 # Filer i docs/ som inte kopieras men får finnas. .genererad (gamla skriptet) står i .gitignore.
 EGNA = {"index.html", ".nojekyll", ".genererad"}
 
-# (arbetsmapp under D:\Fysio, kommando). Lathundens build_epub.py körs aldrig.
+# (arbetsmapp under D:\Fysio, kommando).
 BYGG = [
     ("Fysioterapi/lathund", ["build.py"]),
     ("Fysioterapi/Slutenvård/Journal", ["build.py"]),
@@ -55,7 +58,7 @@ BYGG = [
     ("Fysioterapi/Slutenvård/Interaktiva/bygg", ["build.py"]),
     ("Medicin/Medicinska ämnen 1/Revision guides/Interaktiva/källa", ["build.py"]),
     ("Resources/Datum", ["build.py"]),
-    # ("Resources/Söksträng", ["build.py"]),  # avpublicerad, se KARTA
+    # ("Resources/Söksträng", ["build.py"]),  # sparad, inte publicerad, se KARTA
 ]
 
 
@@ -127,12 +130,19 @@ def kontrollera(tillatna):
     for f in DOCS.rglob("*"):
         if f.is_file():
             rel = f.relative_to(DOCS).as_posix()
+            if rel.split("/")[0] in PAUSADE:
+                continue
             if rel not in tillatna:
                 fel.append(f"okänd fil i docs/: {rel} (finns inte i kartan; ta bort den eller lägg till den i KARTA)")
             if "meningar" in rel.lower():
                 fel.append(f"Journalmeningar är privat: {rel}")
             if f.name in ALDRIG or "ovningstenta" in rel.lower():
                 fel.append(f"får inte publiceras: {rel}")
+
+    start = (DOCS / "index.html").read_text(encoding="utf-8")
+    for p in PAUSADE:
+        if f'href="{p}/' in start:
+            fel.append(f"startsidan länkar till {p}/, som inte publiceras")
 
     privat = []
     te = DATUM / "timeedit.txt"
@@ -170,7 +180,8 @@ def main():
         bygg()
     kontrollera(kopiera())
 
-    andrat = git("status", "--short", "--untracked-files=all")
+    urval = ["--", ".", *(f":(exclude)docs/{p}" for p in PAUSADE)]
+    andrat = git("status", "--short", "--untracked-files=all", *urval)
     vantar = ej_uppladdade() if git("remote", check=False) else 0
     if not andrat and not vantar:
         print("Inget har ändrats sedan förra publiceringen.")
@@ -190,7 +201,7 @@ def main():
         print("Avbrutet; inget committat eller uppladdat.")
         return
     if andrat:
-        git("add", "-A")
+        git("add", "-A", *urval)
         # Git kan visa en fil som ändrad fast bara radsluten skiljer; då finns inget att committa.
         if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=HERE).returncode:
             git("commit", "-q", "-m", f"Uppdatera webbplatsen {date.today().isoformat()}")

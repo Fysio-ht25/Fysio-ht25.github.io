@@ -15,7 +15,7 @@ py -X utf8 publicera.py --torrt    kopiera och kontrollera, visa ändringar; ing
 Skriptet kopierar bara filerna i mappkartan nedan och stoppar före commit om `docs/` innehåller en
 okänd fil, TimeEdit-länken, ett lärarnamn ur TimeEdit, Journalmeningar, Med 1-övningstentan
 (riktiga tentafrågor; byggs till `Interaktiva\privat\`) eller registreringsstatus.
-Det frågar innan det pushar. Lathundens EPUB byggs aldrig. Ändras mappkartan, ändra också `KARTA` i skriptet.
+Det frågar innan det pushar. Ändras mappkartan, ändra också `KARTA` i skriptet.
 
 Första gången: `git remote add origin https://github.com/fysio-ht25/fysio-ht25.github.io.git`
 
@@ -34,6 +34,7 @@ Första gången: `git remote add origin https://github.com/fysio-ht25/fysio-ht25
 | `kurser/1fy026/*.html` | `Fysioterapi\Fysioterapi 3\Interaktiva\*.html` | `py -X utf8 build.py` i `Interaktiva\` |
 | `kurser/1fy027/*.html`, `*.ics` | `Fysioterapi\Slutenvård\Interaktiva\site\` (allt) | `py -X utf8 build.py` i `Interaktiva\bygg\` |
 | `kurser/1fy030/*.html` | `Medicin\Medicinska ämnen 1\Revision guides\Interaktiva\webb\*.html` | `py -X utf8 build.py` i `Interaktiva\källa\` |
+| `sok/index.html` (**inte publicerad**, se nedan) | `Resources\Söksträng\ut\index.html` | `py -X utf8 build.py` i `Söksträng\` |
 
 Kopiera bara de filer som står här. Kursmapparna innehåller annat som inte ska ut på webben.
 
@@ -87,4 +88,14 @@ ett verktyg eller en kurs och hur en avslutad kurs flyttas till Arkiv.
 `.claude/launch.json` är en förhandsvisningsserver som jag (Claude) skapade av misstag här; den hör inte till webbplatsen och kan tas bort.
 `publish.py` stoppar direkt om den körs.
 
-Söksträngsbyggaren (`Resources\Söksträng\`) är avpublicerad (2026-12-21): raderna står bortkommenterade i `publicera.py`. Den kan komma tillbaka på en framtida sida med miniverktyg (kalkylatorer m.m.).
+## Sparad: söksträngsbyggaren (MeSH)
+
+Bygger söksträngar för PubMed med MeSH-termer. Sparas till forskningskurserna (användaren, 2026-12-22);
+källan är `Resources\Söksträng\`. Används lokalt: öppna `ut\Söksträngsbyggare.html` (kräver internet).
+För att publicera: avkommentera raderna för Söksträng i `KARTA` och `BYGG` i `publicera.py` och lägg
+till ett kort på startsidan.
+
+## Nedlagt: Miniverktyg
+
+Sidan med kalkylatorer är nedlagd (användaren, 2026-12-22). `docs/mini/` och `Resources\Miniverktyg\`
+ligger kvar tills användaren raderar dem; `PAUSADE` i `publicera.py` gör att `docs/mini/` aldrig laddas upp.
