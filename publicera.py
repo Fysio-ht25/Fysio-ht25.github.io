@@ -48,7 +48,8 @@ PAUSADE = ("mini",)
 ALDRIG = {"med1-ovningstenta.html", "Meningar.html"}
 
 # Filer i docs/ som inte kopieras men får finnas. .genererad (gamla skriptet) står i .gitignore.
-EGNA = {"index.html", ".nojekyll", ".genererad"}
+# fysio-lathund/ skickar den gamla adressen (eget repo) vidare till lathund/. Ska ligga kvar.
+EGNA = {"index.html", ".nojekyll", ".genererad", "fysio-lathund/index.html"}
 
 # (arbetsmapp under D:\Fysio, kommando).
 BYGG = [

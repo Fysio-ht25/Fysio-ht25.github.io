@@ -27,6 +27,7 @@ Första gången: `git remote add origin https://github.com/fysio-ht25/fysio-ht25
 | --- | --- | --- |
 | `index.html` | – redigeras för hand, se kommentaren i filen | – |
 | `assets/` | – startsidans stil och typsnitt | – |
+| `fysio-lathund/index.html` | – skickar gamla länkar till lathundens eget repo vidare till `lathund/`; gäller när det repots Pages är avstängt | – |
 | `lathund/index.html` | `Fysioterapi\lathund\index.html` | `py -X utf8 build.py` i `lathund\` |
 | `lathund/LICENSE.txt` | `Fysioterapi\lathund\LICENSE` | – |
 | `journal/index.html` | `Fysioterapi\Slutenvård\Journal\Journallexikon.html` (byt namn) | `py -X utf8 build.py` i `Journal\` |
